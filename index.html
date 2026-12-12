@@ -417,7 +417,7 @@
       <div class="header-top">
         <div>
           <h1>
-            🚇 香港港鐵站餐廳指南
+            🚇 餐廳指南
             <span class="badge-count" id="totalCountBadge">172 間</span>
             <span class="sync-pill syncing" id="liveSyncStatusPill">⏳ 同步中…</span>
           </h1>
@@ -426,7 +426,7 @@
         <div class="header-actions">
           <button class="btn-random" onclick="openRandomModal()">🎲 隨機抽食咩</button>
           <button class="btn-primary" onclick="openFormModal()">＋ 新增餐廳</button>
-          <button class="btn-csv" id="quickExportCsvBtn" onclick="exportCSV()">📊 一鍵匯出 CSV</button>
+          <button class="btn-csv" onclick="exportCSV()">📊 一鍵匯出 CSV</button>
           <button onclick="openDataModal()">⚙️ 資料與同步</button>
           <button onclick="toggleTheme()" id="themeBtn" title="切換深淺色">🌓</button>
         </div>
@@ -939,7 +939,7 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
         }
       } catch (err) {
         console.warn("Google Sheet sync fallback:", err);
-        setSyncStatus("fallback", `🟡 離線／快取模式 (${restaurants.length} 間)`);
+        setSyncStatus("fallback", "🟡 離線／快取模式");
         if (manual) showToast("同步失敗（請確認網路或發佈至網路 CSV 連結）");
       }
     }
@@ -1113,7 +1113,6 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
       const list = getFilteredList();
       currentRandomPool = list;
       document.getElementById("totalCountBadge").textContent = `${restaurants.length} 間`;
-      document.getElementById("quickExportCsvBtn").textContent = `📊 一鍵匯出 ${restaurants.length} 間 CSV`;
       document.getElementById("resultsSummary").textContent = `顯示 ${list.length} / ${restaurants.length} 間餐廳`;
 
       const container = document.getElementById("restaurantContainer");
