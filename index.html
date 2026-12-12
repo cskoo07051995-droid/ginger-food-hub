@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港港鐵站餐廳指南 · Ginger Food Hub</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f6;
+      --text: #14171a;
+      --text-secondary: #536471;
+      --text-muted: #8899a6;
+      --border: #e1e8ed;
+      --accent: #e05a2b;
+      --accent-soft: rgba(224, 90, 43, 0.12);
+      --accent-hover: #c94b1f;
+      --green: #17803d;
+      --green-soft: rgba(23, 128, 61, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --blue: #0c64c1;
+      --blue-soft: rgba(12, 100, 193, 0.1);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.14);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --surface-subtle: #22262f;
+      --text: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --border: #2d333f;
+      --accent: #f06d3d;
+      --accent-soft: rgba(240, 109, 61, 0.16);
+      --accent-hover: #ff8052;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.15);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 72px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge-count {
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .sync-pill {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+    .sync-pill.live { background: var(--green-soft); color: var(--green); border-color: transparent; }
+    .sync-pill.syncing { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+    .sync-pill.fallback { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .subtitle { color: var(--text-secondary); font-size: 0.88rem; margin-top: 6px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .btn {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { background: var(--surface-subtle); border-color: var(--text-muted); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-random {
+      background: linear-gradient(135deg, #e05a2b, #d97706);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(224, 90, 43, 0.28);
+    }
+    .btn-random:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-csv {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(23, 128, 61, 0.25);
+      font-weight: 600;
+    }
+    .btn-csv:hover { filter: brightness(0.96); }
+
+    /* Route & Station Navigator */
+    .mtr-nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .nav-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .line-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .line-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .line-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .line-pill.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+    .station-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .station-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: var(--surface-subtle);
+      border: 1px solid transparent;
+      color: var(--text);
+    }
+    .station-pill:hover { border-color: var(--text-muted); }
+    .station-pill.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .station-pill .cnt {
+      opacity: 0.75;
+      font-size: 0.74rem;
+      margin-left: 2px;
+    }
+
+    /* Filter Bar */
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+    }
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+      background: var(--surface);
+    }
+    .quick-toggles {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+      align-items: center;
+    }
+    .toggle-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .toggle-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Summary & Grid */
+    .results-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .station-group { margin-bottom: 28px; }
+    .station-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .station-header h2 { font-size: 1.15rem; font-weight: 700; }
+    .station-tag {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--text-muted); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 1.02rem; font-weight: 700; color: var(--text); }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .pill {
+      font-size: 0.73rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .pill-price { background: var(--green-soft); color: var(--green); font-weight: 600; }
+    .pill-michelin { background: var(--amber-soft); color: var(--amber); font-weight: 600; }
+    .pill-rating { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-desc.expanded { -webkit-line-clamp: unset; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      gap: 6px;
+    }
+    .card-actions { display: flex; gap: 6px; }
+    .icon-btn { padding: 5px 9px; font-size: 0.78rem; border-radius: 7px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-header h3 { font-size: 1.15rem; font-weight: 700; }
+    .slot-box {
+      background: var(--surface-subtle);
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      margin: 12px 0 16px;
+    }
+    .slot-name { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin: 6px 0; }
+    .slot-sub { font-size: 0.86rem; color: var(--text-secondary); }
+    .form-grid { display: grid; gap: 10px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>
+            🚇 香港港鐵站餐廳指南
+            <span class="badge-count" id="totalCountBadge">172 間</span>
+            <span class="sync-pill syncing" id="liveSyncStatusPill">⏳ 同步中…</span>
+          </h1>
+          <p class="subtitle">已按港鐵路線與車站重新分類（灣仔區已拆分為金鐘站、灣仔站、銅鑼灣站 CWB 及天后站）· 零 AI 額度離線可用 + Google Sheet 實時同步</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-random" onclick="openRandomModal()">🎲 隨機抽食咩</button>
+          <button class="btn-primary" onclick="openFormModal()">＋ 新增餐廳</button>
+          <button class="btn-csv" id="quickExportCsvBtn" onclick="exportCSV()">📊 一鍵匯出 CSV</button>
+          <button onclick="openDataModal()">⚙️ 資料與同步</button>
+          <button onclick="toggleTheme()" id="themeBtn" title="切換深淺色">🌓</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MTR Line & Station Navigator -->
+    <section class="mtr-nav" aria-label="港鐵路線與車站導航">
+      <div class="nav-label">
+        <span>1️⃣ 揀港鐵路線（或直接撳下面車站膠囊）</span>
+        <button class="icon-btn" onclick="resetFilters()" style="font-size:0.76rem;">↺ 重設全部篩選</button>
+      </div>
+      <div class="line-pills" id="linePills"></div>
+      <div class="station-pills" id="stationPills"></div>
+    </section>
+
+    <!-- Multi-dimensional Filters -->
+    <section class="filters" aria-label="進階篩選">
+      <div class="field">
+        <label for="stationSelect">港鐵站（MTR Station）</label>
+        <select id="stationSelect" onchange="onStationSelectChange()">
+          <option value="ALL">全部車站（全港覆蓋）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cuisineSelect">菜式分類</label>
+        <select id="cuisineSelect" onchange="applyFilters()">
+          <option value="ALL">全部菜式</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="priceSelect">人均價位</label>
+        <select id="priceSelect" onchange="applyFilters()">
+          <option value="ALL">全部價位</option>
+          <option value="UNDER_100">$100 以下</option>
+          <option value="100_200">$100–200</option>
+          <option value="200_300">$200–300</option>
+          <option value="OVER_300">$300 以上</option>
+          <option value="UNVERIFIED">價位未核實</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="searchInput">關鍵字搜尋（店名／街名／菜式）</label>
+        <input type="text" id="searchInput" placeholder="例如：希慎、拉麵、酸菜魚、星街…" oninput="applyFilters()" />
+      </div>
+      <div class="quick-toggles">
+        <button class="toggle-chip" id="chipWingOn" onclick="toggleQuickChip('wingOn')">🏢 永安中心快午餐圈（上環／中環／金鐘）</button>
+        <button class="toggle-chip" id="chipMichelin" onclick="toggleQuickChip('michelin')">⭐ 米芝蓮／必比登推介</button>
+        <button class="toggle-chip" id="chipHighRated" onclick="toggleQuickChip('highRated')">🔥 Google 4.6 分或以上</button>
+        <button class="toggle-chip" id="chipIslandCore" onclick="toggleQuickChip('islandCore')">🚇 港島核心四站（金鐘／灣仔／銅鑼灣／天后）</button>
+      </div>
+    </section>
+
+    <div class="results-bar">
+      <span id="resultsSummary">載入中…</span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label for="sortSelect" style="font-size:0.8rem;">排序：</label>
+        <select id="sortSelect" onchange="applyFilters()" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+          <option value="station">按港鐵路線順序</option>
+          <option value="rating">Google 評分由高至低</option>
+          <option value="reviews">食評數量由多至少</option>
+        </select>
+      </div>
+    </div>
+
+    <main id="restaurantContainer"></main>
+  </div>
+
+  <!-- Random Picker Modal -->
+  <div class="modal-backdrop" id="randomModal" onclick="if(event.target===this) closeModal('randomModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎲 隨機抽食咩（按目前篩選池）</h3>
+        <button class="icon-btn" onclick="closeModal('randomModal')">✕</button>
+      </div>
+      <p class="slot-sub" id="randomPoolInfo">目前抽籤池共有 172 間餐廳</p>
+      <div class="slot-box">
+        <div class="pill" id="randomStationBadge" style="display:inline-block;">港鐵站</div>
+        <div class="slot-name" id="randomName">準備抽籤…</div>
+        <div class="slot-sub" id="randomMeta"></div>
+        <p id="randomDesc" style="font-size:0.84rem; color:var(--text-secondary); margin-top:10px; text-align:left;"></p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+        <button onclick="spinRandom()">🔄 再抽一間</button>
+        <a id="randomMapBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">📍 打開 Google 地圖</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Restaurant Modal -->
+  <div class="modal-backdrop" id="formModal" onclick="if(event.target===this) closeModal('formModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="formModalTitle">＋ 新增餐廳</h3>
+        <button class="icon-btn" onclick="closeModal('formModal')">✕</button>
+      </div>
+      <form class="form-grid" onsubmit="saveRestaurant(event)">
+        <input type="hidden" id="editIndex" value="-1" />
+        <div class="field">
+          <label>港鐵站（MTR Station）*</label>
+          <select id="fStation" required></select>
+        </div>
+        <div class="field">
+          <label>餐廳名稱 *</label>
+          <input type="text" id="fName" required placeholder="例如：Pici (Causeway Bay)" />
+        </div>
+        <div class="field">
+          <label>菜式分類 *</label>
+          <select id="fCuisine" required>
+            <option value="港式／粵菜／中菜">港式／粵菜／中菜</option>
+            <option value="港式點心／茶樓">港式點心／茶樓</option>
+            <option value="日本料理／拉麵／燒肉">日本料理／拉麵／燒肉</option>
+            <option value="川菜／湖南菜">川菜／湖南菜</option>
+            <option value="意大利菜／薄餅">意大利菜／薄餅</option>
+            <option value="法式／歐陸／地中海">法式／歐陸／地中海</option>
+            <option value="泰國／東南亞菜">泰國／東南亞菜</option>
+            <option value="韓國菜">韓國菜</option>
+            <option value="印度／中東菜">印度／中東菜</option>
+            <option value="火鍋">火鍋</option>
+            <option value="西餐／漢堡／咖啡烘焙">西餐／漢堡／咖啡烘焙</option>
+            <option value="特色料理">特色料理</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field">
+            <label>價位區間</label>
+            <select id="fPriceTier">
+              <option value="UNDER_100">$100 以下</option>
+              <option value="100_200">$100–200</option>
+              <option value="200_300">$200–300</option>
+              <option value="OVER_300">$300 以上</option>
+              <option value="UNVERIFIED">價位未核實</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>詳細價位備註</label>
+            <input type="text" id="fPriceDetail" placeholder="例如：$100–200（Google $$）" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field">
+            <label>評分文字</label>
+            <input type="text" id="fRating" placeholder="例如：Google 4.8 · 1,200 則" />
+          </div>
+          <div class="field">
+            <label>米芝蓮／必比登</label>
+            <select id="fMichelin">
+              <option value="">無</option>
+              <option value="Yes">是（米芝蓮／必比登）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>地址與簡介</label>
+          <textarea id="fDesc" rows="3" placeholder="街道地址 · 主打菜式及營業時間…"></textarea>
+        </div>
+        <div class="field">
+          <label>Google 地圖網址（留空會自動生成搜尋連結）</label>
+          <input type="text" id="fUrl" placeholder="https://www.google.com/maps/search/?api=1&query=..." />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" onclick="closeModal('formModal')">取消</button>
+          <button type="submit" class="btn-primary">💾 儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data & Google Sheet Sync Modal -->
+  <div class="modal-backdrop" id="dataModal" onclick="if(event.target===this) closeModal('dataModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ 資料管理與 Google Sheet 同步</h3>
+        <button class="icon-btn" onclick="closeModal('dataModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Google Sheet 發佈至網路 CSV 網址</label>
+          <input type="text" id="csvUrlInput" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" />
+          <p id="csvSyncStatus" style="font-size:0.78rem; color:var(--text-secondary); margin-top:5px;">準備就緒</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn-primary" onclick="syncFromGoogleSheet(true)">🔄 立即從 Google Sheet 同步</button>
+          <button class="btn-csv" onclick="exportCSV()">📊 匯出最新 CSV（含港鐵站欄）</button>
+          <button onclick="exportStandaloneHTML()">⬇️ 匯出獨立 HTML（部署 Netlify 用）</button>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;" />
+        <div class="field">
+          <label>📋 通用 AI 加餐廳指令（貼畀 Grok Bot / Gemini / ChatGPT）</label>
+          <textarea id="aiPromptBox" rows="4" readonly style="font-size:0.78rem;">請幫我搵 [地區/港鐵站] 嘅 [菜式] 餐廳，並嚴格按以下 11 欄 CSV 表頭格式直接輸出純文字資料列（唔好改動表頭、唔好加解釋）：
+station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc,url</textarea>
+          <button type="button" style="margin-top:6px;" onclick="copyAiPrompt()">📋 複製給 AI 嘅標準指令</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+          <span style="font-size:0.76rem; color:var(--text-muted);">如本機快取異常可重設回內置 172 間資料</span>
+          <button type="button" class="icon-btn" style="color:#dc2626;" onclick="resetToEmbedded()">重設本機資料</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTxqc8NN4Khvxm3JwOC2DPvAW9Xv2Af7OMbctK1bCx9_pGYQKwdQoiZAqSTjeloUrVQPuk-tXUkkvb4/pub?output=csv";
+    const STORAGE_KEY = "ginger_food_hub_mtr_v2";
+    const CSV_URL_KEY = "ginger_food_hub_csv_url_v1";
+
+    const MTR_LINES = [
+      { id: "ALL", name: "全港路線", color: "#536471" },
+      { id: "ISL", name: "港島線 (ISL)", color: "#0075c2" },
+      { id: "TWL", name: "荃灣線 (TWL)", color: "#e2231a" },
+      { id: "KWL", name: "觀塘線 (KWL)", color: "#00ab4e" },
+      { id: "TML", name: "屯馬線 (TML)", color: "#9a3b26" },
+      { id: "EAL", name: "東鐵線 (EAL)", color: "#5eb6e4" },
+      { id: "SIL", name: "南港島線／南區", color: "#b5bd00" },
+      { id: "TCL_TKO_ISL", name: "東涌／將軍澳／離島", color: "#f7941d" }
+    ];
+
+    const STATIONS_META = [
+      // 港島線 ISL
+      { name: "上環站 Sheung Wan", line: "ISL", short: "上環" },
+      { name: "中環／香港站 Central", line: "ISL", short: "中環" },
+      { name: "金鐘站 Admiralty", line: "ISL", short: "金鐘" },
+      { name: "灣仔站 Wan Chai", line: "ISL", short: "灣仔" },
+      { name: "銅鑼灣站 Causeway Bay", line: "ISL", short: "銅鑼灣 CWB" },
+      { name: "天后站 Tin Hau", line: "ISL", short: "天后" },
+      { name: "北角站 North Point", line: "ISL", short: "北角" },
+      { name: "鰂魚涌站 Quarry Bay", line: "ISL", short: "鰂魚涌" },
+      { name: "太古站 Tai Koo", line: "ISL", short: "太古" },
+      { name: "筲箕灣站 Shau Kei Wan", line: "ISL", short: "筲箕灣" },
+      { name: "西營盤站 Sai Ying Pun", line: "ISL", short: "西營盤" },
+      // 南港島線／南區
+      { name: "黃竹坑站 Wong Chuk Hang", line: "SIL", short: "黃竹坑" },
+      { name: "南區（香港仔／淺水灣／赤柱／石澳）", line: "SIL", short: "南區海濱" },
+      // 荃灣線 TWL
+      { name: "尖沙咀／尖東站 Tsim Sha Tsui", line: "TWL", short: "尖沙咀" },
+      { name: "九龍站 Kowloon", line: "TCL_TKO_ISL", short: "九龍站" },
+      { name: "旺角站 Mong Kok", line: "TWL", short: "旺角" },
+      { name: "長沙灣站 Cheung Sha Wan", line: "TWL", short: "長沙灣" },
+      { name: "荔枝角站 Lai Chi Kok", line: "TWL", short: "荔枝角" },
+      { name: "葵芳站 Kwai Fong", line: "TWL", short: "葵芳" },
+      { name: "荃灣／荃灣西站 Tsuen Wan", line: "TWL", short: "荃灣" },
+      // 觀塘線 KWL
+      { name: "黃埔站 Whampoa", line: "KWL", short: "黃埔" },
+      { name: "黃大仙站 Wong Tai Sin", line: "KWL", short: "黃大仙" },
+      { name: "鑽石山／新蒲崗 Diamond Hill", line: "KWL", short: "鑽石山/新蒲崗" },
+      { name: "觀塘站 Kwun Tong", line: "KWL", short: "觀塘" },
+      // 屯馬線 TML
+      { name: "紅磡站 Hung Hom", line: "TML", short: "紅磡" },
+      { name: "宋皇臺／九龍城 Sung Wong Toi", line: "TML", short: "宋皇臺/九龍城" },
+      { name: "啟德站 Kai Tak", line: "TML", short: "啟德" },
+      { name: "大圍站 Tai Wai", line: "TML", short: "大圍" },
+      { name: "石門站 Shek Mun", line: "TML", short: "石門" },
+      { name: "元朗站 Yuen Long", line: "TML", short: "元朗" },
+      { name: "屯門站 Tuen Mun", line: "TML", short: "屯門" },
+      // 東鐵線 EAL
+      { name: "沙田站 Sha Tin", line: "EAL", short: "沙田" },
+      { name: "大埔墟站 Tai Po Market", line: "EAL", short: "大埔墟" },
+      { name: "太和站 Tai Wo", line: "EAL", short: "太和" },
+      { name: "粉嶺站 Fanling", line: "EAL", short: "粉嶺" },
+      { name: "上水站 Sheung Shui", line: "EAL", short: "上水" },
+      // 東涌／將軍澳／離島
+      { name: "青衣站 Tsing Yi", line: "TCL_TKO_ISL", short: "青衣" },
+      { name: "將軍澳站 Tseung Kwan O", line: "TCL_TKO_ISL", short: "將軍澳" },
+      { name: "東涌站 Tung Chung", line: "TCL_TKO_ISL", short: "東涌" },
+      { name: "離島渡輪（長洲／南丫島／梅窩）", line: "TCL_TKO_ISL", short: "離島渡輪" }
+    ];
+
+    function inferStation(item) {
+      if (item.station && STATIONS_META.some(s => s.name === item.station)) return item.station;
+      // Only inspect restaurant name and the address prefix before the first '。' so cross-branch notes (e.g. "同灣仔店係不同分店") never pollute station detection
+      const rawDesc = String(item.desc || "");
+      const addrPart = rawDesc.split("。")[0];
+      const text = `${item.name || ""} ${addrPart}`;
+      const dist = String(item.district || "");
+
+      // Wan Chai District split -> Admiralty, Wan Chai, Causeway Bay, Tin Hau
+      if (/天后|電氣道|清風街/.test(text)) return "天后站 Tin Hau";
+      if (/銅鑼灣|Causeway Bay|希慎|利舞臺|耀華街|登龍街|羅素街|邊寧頓街|霎東街|渣甸|喬治大街|金百利/.test(text)) return "銅鑼灣站 Causeway Bay";
+      if (/近金鐘|星街|船街|月街|日街|聖佛蘭士街|永豐街|盧押道|莊士敦道\s*6\s*號|駱克道\s*(37|52)|軒尼詩道\s*68/.test(text)) return "金鐘站 Admiralty";
+      if (dist.includes("灣仔") || /灣仔/.test(text)) return "灣仔站 Wan Chai";
+
+      // Central & Western split -> Sheung Wan, Central, Sai Ying Pun
+      if (/西營盤|高街|皇后大道西/.test(text)) return "西營盤站 Sai Ying Pun";
+      if (/上環|永樂街|差館上街|德輔道中\s*249|皇后大道中\s*345/.test(text)) return "上環站 Sheung Wan";
+      if (dist.includes("中西區") || /中環|Central|士丹頓街|歌賦街|美輪街|結志街|雲咸街|威靈頓街/.test(text)) return "中環／香港站 Central";
+
+      // Eastern
+      if (/北角|和富/.test(text)) return "北角站 North Point";
+      if (/太古坊|鰂魚涌|海光街|華蘭路|英皇道\s*881/.test(text)) return "鰂魚涌站 Quarry Bay";
+      if (/太古/.test(text)) return "太古站 Tai Koo";
+      if (/筲箕灣|東大街/.test(text)) return "筲箕灣站 Shau Kei Wan";
+
+      // Southern
+      if (/黃竹坑|SOUTHSIDE|海洋徑/.test(text)) return "黃竹坑站 Wong Chuk Hang";
+      if (dist.includes("南區") || /香港仔|淺水灣|赤柱|石澳/.test(text)) return "南區（香港仔／淺水灣／赤柱／石澳）";
+
+      // Yau Tsim Mong
+      if (/ELEMENTS|九龍站/.test(text)) return "九龍站 Kowloon";
+      if (/旺角/.test(text)) return "旺角站 Mong Kok";
+      if (/尖沙咀|尖東|Tsim Sha Tsui/.test(text)) return "尖沙咀／尖東站 Tsim Sha Tsui";
+
+      // Sham Shui Po
+      if (/荔枝角|D2 Place/.test(text)) return "荔枝角站 Lai Chi Kok";
+      if (/長沙灣/.test(text) || dist.includes("深水埗")) return "長沙灣站 Cheung Sha Wan";
+
+      // Kowloon City
+      if (/黃埔/.test(text)) return "黃埔站 Whampoa";
+      if (/啟德/.test(text)) return "啟德站 Kai Tak";
+      if (/南角道|九龍城/.test(text)) return "宋皇臺／九龍城 Sung Wong Toi";
+      if (/紅磡/.test(text)) return "紅磡站 Hung Hom";
+
+      // Wong Tai Sin
+      if (/新蒲崗|Mikiki/.test(text)) return "鑽石山／新蒲崗 Diamond Hill";
+      if (/黃大仙/.test(text)) return "黃大仙站 Wong Tai Sin";
+
+      // Kwun Tong
+      if (/觀塘/.test(text)) return "觀塘站 Kwun Tong";
+
+      // Kwai Tsing & Tsuen Wan
+      if (/青衣/.test(text)) return "青衣站 Tsing Yi";
+      if (/葵芳/.test(text)) return "葵芳站 Kwai Fong";
+      if (/荃灣/.test(text)) return "荃灣／荃灣西站 Tsuen Wan";
+
+      // Tuen Mun & Yuen Long
+      if (/屯門/.test(text)) return "屯門站 Tuen Mun";
+      if (/元朗|形點/.test(text)) return "元朗站 Yuen Long";
+
+      // North & Tai Po & Sha Tin
+      if (/上水/.test(text)) return "上水站 Sheung Shui";
+      if (/粉嶺/.test(text)) return "粉嶺站 Fanling";
+      if (/太和/.test(text)) return "太和站 Tai Wo";
+      if (/大埔/.test(text)) return "大埔墟站 Tai Po Market";
+      if (/石門/.test(text)) return "石門站 Shek Mun";
+      if (/大圍/.test(text)) return "大圍站 Tai Wai";
+      if (/沙田/.test(text)) return "沙田站 Sha Tin";
+
+      // Sai Kung / TKO & Islands
+      if (/將軍澳/.test(text) || dist.includes("西貢")) return "將軍澳站 Tseung Kwan O";
+      if (/東涌/.test(text)) return "東涌站 Tung Chung";
+      if (/長洲|南丫島|梅窩/.test(text) || dist.includes("離島")) return "離島渡輪（長洲／南丫島／梅窩）";
+
+      return "中環／香港站 Central";
+    }
+
+    function classifyPriceTier(priceStr) {
+      if (!priceStr) return "UNVERIFIED";
+      if (priceStr.includes("未核實") || priceStr.includes("未能歸入")) return "UNVERIFIED";
+      if (priceStr.startsWith("$100 以下")) return "UNDER_100";
+      if (priceStr.startsWith("$100–200")) return "100_200";
+      if (priceStr.startsWith("$200–300")) return "200_300";
+      if (priceStr.startsWith("$300 以上")) return "OVER_300";
+      return "UNVERIFIED";
+    }
+
+    function classifyCuisine(item) {
+      if (item.cuisine && item.cuisine.includes("／")) return item.cuisine;
+      const t = `${item.name} ${item.desc}`;
+      if (/點心|茶樓|蓮香|添好運|金輝/.test(t)) return "港式點心／茶樓";
+      if (/拉麵|燒鳥|燒肉|居酒屋|壽司|割烹|懷石|日式|日本|沾麵|炸豬排/.test(t)) return "日本料理／拉麵／燒肉";
+      if (/川菜|川渝|酸菜魚|水煮|麻辣|湖南/.test(t)) return "川菜／湖南菜";
+      if (/意大利|薄餅|意粉|Pici|Napoli|Felino|AMA|Osteria|Motorino/.test(t)) return "意大利菜／薄餅";
+      if (/法國|法式|西班牙|tapas|地中海|歐陸|FABLE|Nissa|Chueca|BÀRBAR|Poêle|Mezze/.test(t)) return "法式／歐陸／地中海";
+      if (/泰國|泰式|越南|越式|新加坡|海南雞|馬來西亞|喇沙|東南亞/.test(t)) return "泰國／東南亞菜";
+      if (/韓國|韓式|炸雞|豬手|Seoul Noodles|Jeonpo/.test(t)) return "韓國菜";
+      if (/印度|中東|kebab|naan|Tulsi|Bombay|Woodlands|FRANCIS|Bengal|Ebeneezer|Habib/.test(t)) return "印度／中東菜";
+      if (/火鍋|涮涮鍋|CouCou|大滾友|一鼎|呷哺/.test(t)) return "火鍋";
+      if (/漢堡|咖啡|烘焙|蛋撻|甜品|糖水|素食|西餐|Fusion|TREEHOUSE|Bakehouse|Honbo/.test(t)) return "西餐／漢堡／咖啡烘焙";
+      if (/粵菜|燒鵝|茶餐廳|牛腩|大排檔|煲仔飯|魚蛋|滷水|上海|滬菜|福建|台灣|涼皮/.test(t)) return "港式／粵菜／中菜";
+      return "特色料理";
+    }
+
+    function parseRatingNum(ratingStr) {
+      const m = String(ratingStr || "").match(/([0-9]+\.?[0-9]*)/);
+      return m ? parseFloat(m[1]) : 0;
+    }
+    function parseReviewsNum(ratingStr) {
+      const m = String(ratingStr || "").match(/([0-9,]+)\s*則/);
+      return m ? parseInt(m[1].replace(/,/g, ""), 10) : 0;
+    }
+
+    const RAW_SECTIONS = [{"section": "中西區 Central and Western", "items": [{"price": "$100–200（Google $$ 中等）", "name": "Pici (Central)", "desc": "中環蘇豪，Aberdeen Street · 意大利粉麵。Google 4.9 分、超過 14,000 則食評，係呢份名單入面評分同數量都最高的店之一。", "rating": "Google 4.9 · 14,331 則", "url": "https://www.google.com/maps/search/?api=1&query=Pici%20Central%2024-26%20Aberdeen%20Street%20Hong%20Kong"}, {"price": "$300 以上（Google $$$$ ）", "name": "Yardbird", "desc": "上環永樂街 · 日式燒鳥。米芝蓮指南 2026 一星；Google 4.5 分、近 2,000 則食評，上環燒鳥代表。", "rating": "Google 4.5 · 1,989 則 · 米芝蓮一星 2026", "url": "https://www.google.com/maps/search/?api=1&query=Yardbird%20154-158%20Wing%20Lok%20Street%20Sheung%20Wan%20Hong%20Kong"}, {"price": "$200–300（OpenRice $201–400；Google 標 $$$$ ，部分餐單可能更高）", "name": "Nissa La Bella", "desc": "上環差館上街 · 法國菜。上環法國小館，Google 4.7 分、784 則食評；價位以 OpenRice 區間為主，Google 標示更貴。", "rating": "Google 4.7 · 784 則", "url": "https://www.google.com/maps/search/?api=1&query=Nissa%20La%20Bella%20Upper%20Station%20Street%20Sheung%20Wan%20Hong%20Kong"}, {"price": "價位未核實", "name": "Pak Soi Asian Kitchen", "desc": "西營盤高街 · 泰國／東南亞菜。西營盤高街的泰國、印尼同越南菜，Google 4.7 分、556 則食評。", "rating": "Google 4.7 · 556 則", "url": "https://www.google.com/maps/search/?api=1&query=Pak%20Soi%20Asian%20Kitchen%20111%20High%20Street%20Sai%20Ying%20Pun%20Hong%20Kong"}, {"price": "$100 以下（Google $ 便宜）", "name": "添好運 Tim Ho Wan（中環站）", "desc": "中環 MTR 站 · 點心。Google 4.5 分、近 10,000 則食評，價位偏宜，係點心裡面評分同數量都比較穩健的一間。", "rating": "Google 4.5 · 9,755 則", "url": "https://www.google.com/maps/search/?api=1&query=Tim%20Ho%20Wan%20Hong%20Kong%20Station%20Central"}, {"price": "$100–200（Google $$ 中等）", "name": "Krua Walaiphan", "desc": "西營盤高街 · 泰國菜。西營盤老牌泰國菜，Google 4.5 分、404 則食評。", "rating": "Google 4.5 · 404 則", "url": "https://www.google.com/maps/search/?api=1&query=Krua%20Walaiphan%2064%20High%20Street%20Sai%20Ying%20Pun%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等，2026-12-03）", "name": "Dong Kee 東記", "desc": "上環市政大廈，皇后大道中 345 號 2 樓 · 茶餐廳。上環市政大廈 2 樓茶餐廳，Google 4.6 分、742 則食評，比較少見的高分本地茶餐。", "rating": "Google 4.6 · 742 則", "url": "https://www.google.com/maps/search/?api=1&query=Dong%20Kee%20345%20Queen%27s%20Road%20Central%20Sheung%20Wan%20Hong%20Kong"}, {"price": "$100 以下", "name": "九記牛腩 Kau Kee", "desc": "中環歌賦街 21 號地舖 · 牛腩粉麵。中環老牌牛腩麵店，清湯牛腩同咖喱牛筋腩出名，米芝蓮指南有收錄；Google 約 3.6 分、4,748 則食評（公開地圖資料／Wanderlog，非即時 Google），評分低過 Page 一般門檻，繁忙時間要排隊，星期日休息。", "rating": "Google 3.6 · 4,748 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Kau%20Kee%20Restaurant%2021%20Gough%20Street%20Central%20Hong%20Kong"}, {"price": "$100 以下", "name": "勝香園", "desc": "中環美輪街 2 號排檔 · 大排檔／茶餐廳。美輪街鐵皮檔，番茄湯通粉同檸蜜脆脆出名；Google 4.0 分、2,032 則食評（公開地圖資料／Local Hong Kong，非即時 Google）。星期一至六早上營業至下午約 15:30，星期日休息。", "rating": "Google 4 · 2,032 則", "url": "https://www.google.com/maps/search/?api=1&query=Sing%20Heung%20Yuen%202%20Mee%20Lun%20Street%20Central%20Hong%20Kong"}, {"price": "$100 以下", "name": "蘭芳園（中環）", "desc": "中環結志街 2 號地舖 · 港式茶餐廳。絲襪奶茶同豬扒包出名嘅老牌茶記；Google 3.7 分、5,030 則食評（公開地圖資料／Local Hong Kong，非即時 Google），評分低過 Page 一般門檻。星期一至六約 07:30–18:00，星期日休息。", "rating": "Google 3.7 · 5,030 則", "url": "https://www.google.com/maps/search/?api=1&query=Lan%20Fong%20Yuen%202%20Gage%20Street%20Central%20Hong%20Kong"}, {"price": "$100–200（晚市小菜同煲仔飯）", "name": "坤記煲仔小菜", "desc": "西營盤皇后大道西 263 號和益大廈地下 · 煲仔飯／粵式小菜。西營盤老字號煲仔飯；Google 3.7 分、1,844 則食評（公開地圖資料／Exa Places，非即時 Google），評分低過 Page 一般門檻。只做晚市（約 17:00/17:30–22:00），煲仔飯要等。", "rating": "Google 3.7 · 1,844 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Kwan%20Kee%20Claypot%20Rice%20263%20Queen%27s%20Road%20West%20Sai%20Ying%20Pun%20Hong%20Kong"}, {"price": "$100–200（點心）", "name": "蓮香樓", "desc": "上環德輔道中 249–253 號東寧大廈地下 9 及 10 號舖及 1 至 2 樓 · 粵式點心／茶樓。2026 年 5 月由威靈頓街舊址搬到上環德輔道中，仍屬中西區，每日約 06:00 開。Google 約 3.8 分、4,872 則食評（公開地圖資料，非即時 Google），呢個數多數係舊址累積；新店 OpenRice 4 分、288 篇食評。", "rating": "Google 3.8 · 4,872 則", "url": "https://www.google.com/maps/search/?api=1&query=Lin%20Heung%20Lau%20249-253%20Des%20Voeux%20Road%20Central%20Sheung%20Wan%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $51–100；酸種蛋撻約 $14）", "name": "Bakehouse（中環蘇豪）", "desc": "中環士丹頓街 5 號地舖 · 麵包／蛋撻。蘇豪店，酸種蛋撻同麵包出名，同灣仔店係不同分店；Google 4.5 分、2,125 則食評（公開地圖資料／Exa Places，非即時 Google）。每日 08:00–21:00。", "rating": "Google 4.5 · 2,125 則", "url": "https://www.google.com/maps/search/?api=1&query=Bakehouse%205%20Staunton%20Street%20SoHo%20Central%20Hong%20Kong"}, {"price": "$300 以上（OpenRice 標 $201–400；tapas brunch $388、tasting menu $498–580）", "name": "Chueca", "desc": "中環歌賦街 8–10 號地下 · 西班牙 tapas。歌賦街西班牙 tapas 餐廳，brunch 同蝦飯出名；Google 4.2 分、776 則食評（公開地圖資料／Exa Places，非即時 Google），OpenRice 4.5 分。冇西班牙菜分類，所以歸入地中海菜；食評話座位擠、有時要等。", "rating": "Google 4.2 · 776 則", "url": "https://www.google.com/maps/search/?api=1&query=Chueca%208-10%20Gough%20Street%20Central%20Hong%20Kong"}, {"price": "$200–300（平日午市自助餐 $198、週末 $288；OpenRice 標 $201–400）", "name": "Bombay Dreams", "desc": "中環雲咸街 46 號雲明行 1 樓 · 印度菜。中環老牌印度菜，午市自助餐抵食，晚市有 tasting menu；Google 4.5 分、1,637 則食評（公開地圖資料／Exa Places，非即時 Google）。", "rating": "Google 4.5 · 1,637 則", "url": "https://www.google.com/maps/search/?api=1&query=Bombay%20Dreams%201%2FF%20Winning%20Centre%2046%20Wyndham%20Street%20Central%20Hong%20Kong"}, {"price": "$300 以上（OpenRice 人均 $401–800）", "name": "鏞記酒家", "desc": "中環威靈頓街 32–40 號 · 粵菜／燒鵝。中環老字號粵菜，燒鵝最出名；Google 3.8 分、3,335 則食評（公開地圖資料／Exa Places，非即時 Google），評分低過 Page 一般門檻，價錢偏貴。", "rating": "Google 3.8 · 3,335 則", "url": "https://www.google.com/maps/search/?api=1&query=Yung%20Kee%20Restaurant%2032-40%20Wellington%20Street%20Central%20Hong%20Kong"}]}, {"section": "灣仔區 Wan Chai", "items": [{"price": "$100–200（Google $$ 中等）", "name": "Pici (Causeway Bay)", "desc": "銅鑼灣耀華街 · 意大利粉麵。銅鑼灣分店 Google 4.8 分、超過 2,600 則食評，同中環店一樣係評分同數量都高。", "rating": "Google 4.8 · 2,675 則", "url": "https://www.google.com/maps/search/?api=1&query=Pici%20Causeway%20Bay%2038%20Yiu%20Wa%20Street%20Hong%20Kong"}, {"price": "$200–300（Google $$$ expensive，任訂可能超過 $300）", "name": "FABLE", "desc": "灣仔安樂里 · 法國／西餐。灣仔法國／西餐，Google 4.8 分、近 1,500 則食評，係灣仔區裡面評分最高其中一間。", "rating": "Google 4.8 · 1,469 則", "url": "https://www.google.com/maps/search/?api=1&query=FABLE%20Lee%20Cheong%20Building%201%20On%20Lok%20Lane%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（Google $ 便宜）", "name": "TREEHOUSE 樹屋（銅鑼灣）", "desc": "銅鑼灣霎東街 · 素食／咖啡店。銅鑼灣素食咖啤店，Google 4.8 分、526 則食評，係灣仔區數少價位又高分的選擇。", "rating": "Google 4.8 · 526 則", "url": "https://www.google.com/maps/search/?api=1&query=TREEHOUSE%207%20Sharp%20Street%20East%20Causeway%20Bay%20Hong%20Kong"}, {"price": "價位未核實", "name": "BHC Chicken（銅鑼灣）", "desc": "銅鑼灣羅素街 · 韓國炸雞。銅鑼灣韓國炸雞，Google 4.8 分、775 則食評。", "rating": "Google 4.8 · 775 則", "url": "https://www.google.com/maps/search/?api=1&query=BHC%20Chicken%20Plaza%202000%20Russell%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "價位未核實", "name": "Baan Thai（銅鑼灣）", "desc": "銅鑼灣邊寧頓街 · 泰國菜。銅鑼灣泰國菜，Google 4.7 分、327 則食評，達到這區評分門檻。", "rating": "Google 4.7 · 327 則", "url": "https://www.google.com/maps/search/?api=1&query=Baan%20Thai%20Restaurant%2013-15%20Pennington%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "價位未核實", "name": "Samsen（灣仔）", "desc": "灣仔石水渠街 · 泰國菜。米芝蓮 2026 必比登；Google 4.4 分但有 1,500 多則，以高人氣泰國菜入選。", "rating": "Google 4.4 · 1,537 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Samsen%2068%20Stone%20Nullah%20Lane%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（Wanderlog 標 cheap；U Food 人均列 $100 以下）", "name": "金輝點心（機利臣街）", "desc": "灣仔機利臣街 6-14 號地下 C 舖 · 港式手工點心。街坊手工點心店，Google 4.6 分、635 則食評（Wanderlog 引述 Google）；店方網站寫約 4.5 分、逾 390 則。清晨開籠，只開到下午，官網聲明機利臣街店仍營業（2026-12-08）。", "rating": "Google 4.6 · 635 則", "url": "https://www.google.com/maps/search/?api=1&query=%E9%87%91%E8%BC%9D%E9%BB%9E%E5%BF%83%206-14%20Gresson%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（官網平日午市素食自助餐 $148，加一）", "name": "Woodlands 印度素食（灣仔）", "desc": "灣仔盧押道 20 號 1 樓 · 近金鐘，步行約 12 分鐘（估計） · 印度素食。灣仔老牌南印素食，Google 4.5 分、1,743 則食評（Local Hong Kong，更新於 2026 年 11 月 24 日），評分同食評量都穩。", "rating": "Google 4.5 · 1,743 則", "url": "https://www.google.com/maps/search/?api=1&query=Woodlands%20Indian%20Vegetarian%20Restaurant%201%2FF%2020%20Luard%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$200–300（OpenRice 人均 $201–400；平日三式午市套餐約 $198）", "name": "FRANCIS", "desc": "灣仔聖佛蘭士街 4–6 號地下 · 近金鐘，步行約 10 分鐘（估計） · 中東菜。灣仔中東小館，Google 4.5 分、655 則食評；座位少，宜提早訂位。", "rating": "Google 4.5 · 655 則", "url": "https://www.google.com/maps/search/?api=1&query=FRANCIS%204-6%20St%20Francis%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（Google $$；薄餅約 $105–185；OpenRice 人均標 $201–400）", "name": "The Pizza Project（灣仔星街）", "desc": "灣仔星街 5 號地舖 · 近金鐘，步行約 8 分鐘（估計） · 意大利薄餅。星街薄餅店，Google 4.7 分、881 則食評；Local Hong Kong 2026 年 10 月列 1,157 則，兩個數字都遠高於門檻。", "rating": "Google 4.7 · 881 則", "url": "https://www.google.com/maps/search/?api=1&query=The%20Pizza%20Project%205%20Star%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（Google $$；OpenRice 人均 $101–200）", "name": "Paradise Dynasty 樂天皇朝（銅鑼灣利舞臺）", "desc": "銅鑼灣波斯富街 99 號利舞臺廣場 16 樓 A 舖 · 上海菜。銅鑼灣滬菜，Google 4.8 分、逾 6,500 則食評，係灣仔區食評量最多嘅高分店之一；同青衣、沙田店係不同分店。", "rating": "Google 4.8 · 6,517 則", "url": "https://www.google.com/maps/search/?api=1&query=Paradise%20Dynasty%20Shop%20A%2016%2FF%20Lee%20Theatre%20Plaza%2099%20Percival%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200）", "name": "Tulsi Indian Restaurant（銅鑼灣）", "desc": "銅鑼灣喬治大街 1 號金百利中心 7 樓 R2 室 · 印度菜。銅鑼灣印度菜，Google 4.9 分、1,312 則食評；同將軍澳店係不同分店。", "rating": "Google 4.9 · 1,312 則", "url": "https://www.google.com/maps/search/?api=1&query=Tulsi%20Indian%20Restaurant%20Room%20R2%207%2FF%20Island%20Beverley%201%20Great%20George%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$300 以上（食評人均約 $300–350，未計加一）", "name": "佐賀燒肉谷 Yakiniku Guu（銅鑼灣希慎廣場）", "desc": "銅鑼灣軒尼詩道 500 號希慎廣場 14 樓 1403 號舖 · 日式燒肉。希慎廣場日式燒肉，Google 4.9 分、1,619 則食評（約 2026 年 11 月底）；同屯門市廣場店係不同分店。", "rating": "Google 4.9 · 1,619 則", "url": "https://www.google.com/maps/search/?api=1&query=Yakiniku%20Guu%20Hysan%20Place%2014%2FF%201403%20500%20Hennessy%20Road%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$200–300（OpenRice 人均 $201–400）", "name": "家賀屋 Harvest House（銅鑼灣）", "desc": "銅鑼灣渣甸街 66 號亨環 2 樓 · 日式居酒屋／壽司。銅鑼灣日式居酒屋，Google 4.8 分、454 則食評；OpenRice 有 2026 年 11 月食評，仍營業。", "rating": "Google 4.8 · 454 則", "url": "https://www.google.com/maps/search/?api=1&query=Harvest%20House%202%2FF%20Aura%20on%20Pennington%2066%20Jardine%27s%20Bazaar%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$200–300（食評人均約 $200–400）", "name": "Myth Jokbal 豬腳小姐（銅鑼灣）", "desc": "銅鑼灣登龍街 1–29 號金朝陽中心二期地下 C 舖 · 韓國豬手。銅鑼灣韓國豬手店，Google 4.7 分、422 則食評；高峰時段或需排隊。", "rating": "Google 4.7 · 422 則", "url": "https://www.google.com/maps/search/?api=1&query=Myth%20Jokbal%20Unit%20C%20G%2FF%20Soundwill%20Plaza%20II%20Midtown%201-29%20Tang%20Lung%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$100–200（食評人均約 $100–150）", "name": "Match² Taiwanese Kitchen（銅鑼灣希慎廣場）", "desc": "銅鑼灣軒尼詩道 500 號希慎廣場 3 樓 302–305 號舖 · 台灣菜。希慎廣場台灣菜，Google 4.7 分、404 則食評；另一來源列 587 則。餐廳牌照有效至 2027 年 4 月。", "rating": "Google 4.7 · 404 則", "url": "https://www.google.com/maps/search/?api=1&query=Match2%20Taiwanese%20Kitchen%20Shops%20302-305%203%2FF%20Hysan%20Place%20500%20Hennessy%20Road%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$200–300（OpenRice 人均 $201–400；週末三式早午餐 $288）", "name": "Ask for Alonzo（灣仔星街）", "desc": "灣仔星街 8 號 · 近金鐘，步行約 7 分鐘（估計） · 意大利菜。星街意式小館，主打粉麵同早午餐，Google 4.6 分、642 則食評（公開地圖資料，非即時 Google）；官網列每日營業（2026-12-08）。", "rating": "Google 4.6 · 642 則", "url": "https://www.google.com/maps/search/?api=1&query=Ask%20for%20Alonzo%208%20Star%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$200–300（食評人均約 $250–343，未計加一）", "name": "Bengal Brothers", "desc": "灣仔莊士敦道 6 號文熙大廈地下 D 舖 · 近金鐘，步行約 9 分鐘（估計） · 印度菜。莊士敦道西面印度菜酒吧，Google 4.6 分、463 則食評（公開地圖資料，非即時 Google）；官網同 2026 年食評顯示仍營業。", "rating": "Google 4.6 · 463 則", "url": "https://www.google.com/maps/search/?api=1&query=Bengal%20Brothers%206%20Johnston%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200；kebab 約 $78–110）", "name": "Ebeneezer's Kebabs & Pizzeria（灣仔駱克道）", "desc": "灣仔駱克道 52 號地下 · 近金鐘，步行約 10 分鐘（估計） · 印度／中東菜、kebab。駱克道西面哈拉印度／中東食店，開到深夜，Google 4.8 分、3,147 則食評（公開地圖資料，非即時 Google）；同紅磡、將軍澳、東涌店係不同分店。", "rating": "Google 4.8 · 3,147 則", "url": "https://www.google.com/maps/search/?api=1&query=Ebeneezer%27s%20Kebabs%20Pizzeria%2052%20Lockhart%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200；薄餅約 $198–238，午市套餐約 $148–168）", "name": "Motorino（灣仔船街）", "desc": "灣仔船街 15 號 · 近金鐘，步行約 11 分鐘（估計） · 意大利薄餅。船街那不勒斯薄餅店，Google 4.6 分、1,552 則食評（Local Hong Kong，更新於 2026 年 11 月 23 日）；另一公開地圖資料列 4.5 分、1,048 則，兩個數字都過門檻。食肆牌照有效至 2027 年 11 月。", "rating": "Google 4.6 · 1,552 則", "url": "https://www.google.com/maps/search/?api=1&query=Motorino%2015%20Ship%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$200–300（平日三式午市套餐約 $282–292；晚市食評人均約 $200–400）", "name": "BÀRBAR", "desc": "灣仔船街 9 號地下 · 近金鐘，步行約 11 分鐘（估計） · 西班牙小食／酒吧。船街西班牙小食同酒吧，海鮮飯同 tapas 係主打，Google 4.6 分、455 則食評（公開地圖資料，非即時 Google）；另一來源列約 493 則。", "rating": "Google 4.6 · 455 則", "url": "https://www.google.com/maps/search/?api=1&query=BARBAR%209%20Ship%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$300 以上（晚市七道菜 tasting menu $648；週末六道菜 brunch $298）", "name": "WAKARAN", "desc": "灣仔船街 9 號頂旺大廈地下 B 舖 · 近金鐘，步行約 11 分鐘（估計） · 亞洲融合菜。船街亞洲融合菜，混合日本、中式同西式，Google 4.6 分、752 則食評（公開地圖資料，非即時 Google）；另一來源列約 876 則。晚市偏貴。", "rating": "Google 4.6 · 752 則", "url": "https://www.google.com/maps/search/?api=1&query=WAKARAN%209%20Ship%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（食評人均約 $50–150）", "name": "The Bridge（灣仔謝斐道）", "desc": "灣仔謝斐道 98–108 號仁文大廈地下 4、5 號舖 · 近金鐘，步行約 12 分鐘（估計） · 泰國菜／酒吧。謝斐道泰式酒吧，開到凌晨，Google 4.6 分、408 則食評（公開地圖資料，非即時 Google）；官網同 2026 年 10 月目錄顯示仍營業。", "rating": "Google 4.6 · 408 則", "url": "https://www.google.com/maps/search/?api=1&query=The%20Bridge%2098-108%20Jaffe%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（拉麵約 $78–98；食評人均約 $75–110）", "name": "Rakuraku 樂拉麵（利東街）", "desc": "灣仔皇后大道東 200 號利東街地下 G30 號舖 · 近金鐘，步行約 14 分鐘（估計） · 日式拉麵。利東街日式拉麵，豬骨同蝦湯拉麵係主打，Google 4.5 分、1,087 則食評（公開地圖資料，非即時 Google）。", "rating": "Google 4.5 · 1,087 則", "url": "https://www.google.com/maps/search/?api=1&query=Rakuraku%20Ramen%20Shop%20G30%20Lee%20Tung%20Avenue%20200%20Queen%27s%20Road%20East%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $51–100；一人套餐 $106；雞湯麵 $98）", "name": "Seoul Noodles（灣仔軒尼詩道）", "desc": "灣仔軒尼詩道 68 號新禧大樓地下 A 舖 · 近金鐘，步行約 11 分鐘（估計） · 韓國麵。軒尼詩道西面（盧押道同柯布連道之間）韓國手工刀削麵，Google 4.7 分、2,168 則食評（公開地圖資料，非即時 Google）。OpenRice 列每日 11:00–15:00、17:00–23:00（最後落單 22:30），晚市開到 23:00；2026 年 11 月仍營業。同旺角店係不同分店。", "rating": "Google 4.7 · 2,168 則", "url": "https://www.google.com/maps/search/?api=1&query=Seoul%20Noodles%2068%20Hennessy%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200；咖喱約 $158–198，naan 約 $38–44）", "name": "Jo Jo Indian Cuisine（灣仔駱克道）", "desc": "灣仔駱克道 37–39 號得利樓 2 樓 · 近金鐘，步行約 9 分鐘（估計） · 印度菜。駱克道西面樓上印度菜，Google 4.4 分但有 1,166 則食評（公開地圖資料，非即時 Google），以高食評量入選。晚市 18:00–22:30。咖喱加 naan 可能略超 $200，宜留意。", "rating": "Google 4.4 · 1,166 則", "url": "https://www.google.com/maps/search/?api=1&query=Jo%20Jo%20Indian%20Cuisine%202%2FF%20David%20House%2037-39%20Lockhart%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $50 以下；龍凰冰 $46、芒芒麗莎 $48、燉雙皮奶 $38）", "name": "聰。C Dessert（灣仔莊士敦道）", "desc": "灣仔莊士敦道 35–45 號利文樓地下 1D 舖 · 近金鐘，步行約 11 分鐘（估計） · 港式甜品／糖水。甜品／輕食：前身聰嫂甜品嘅港式糖水店，招牌龍凰（龍眼）冰同榴槤甜品，Google 4.7 分、669 則食評（公開地圖資料，非即時 Google）。每日 13:00–23:00，週五、六開到 24:00。", "rating": "Google 4.7 · 669 則", "url": "https://www.google.com/maps/search/?api=1&query=C%20Dessert%2035-45%20Johnston%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（食評人均約 $100–150）", "name": "Blend & Grind Starstreet（灣仔日街）", "desc": "灣仔日街 1 號順豪大廈地下 · 近金鐘，步行約 8 分鐘（估計） · 咖啡店／輕食／酒吧。甜品／輕食：星街一帶咖啡店，夜晚轉做酒吧，有小食、精釀啤酒同雞尾酒，Google 4.6 分、562 則食評（公開地圖資料，非即時 Google）；另一來源列約 4.7 分、850 多則。官網列週一開到 21:00、週二至六開到 22:00，週日同公眾假期只開到 20:00。", "rating": "Google 4.6 · 562 則", "url": "https://www.google.com/maps/search/?api=1&query=Blend%20%26%20Grind%201%20Sun%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 食評人均約 $150–330，視乎點燒鵝同乳豬）", "name": "甘牌燒鵝 Kam's Roast Goose", "desc": "灣仔軒尼詩道 226 號寶華商業中心地舖 · 港式燒味／粵菜。祖父輩創業七十多年嘅燒味店，招牌燒鵝、化皮乳豬；Google 4.1 分、5,961 則食評（公開地圖資料，非即時 Google）。尖峰時間常要排隊，營業 11:30–21:30。", "rating": "Google 4.1 · 5,961 則 · 米芝蓮一星 2026", "url": "https://www.google.com/maps/search/?api=1&query=Kam%27s%20Roast%20Goose%20226%20Hennessy%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（米芝蓮標 $$；OpenRice 標 $201–400，煲仔飯同小炒為主）", "name": "美麗小廚 Mei Li Xiao Chu", "desc": "灣仔譚臣道 105–111 號豪富商業大廈一樓 · 港式大排檔／粵菜小炒。新派大排檔，晚市主打煲仔飯同鑊氣小炒，招牌鋒哥三寶煲仔飯、大紅袍脆皮雞同椒鹽九肚魚；Google 3.5 分、128 則食評（公開地圖資料，非即時 Google），OpenRice 則約 4.5 分、117 則食評。營業 12:00–16:00、17:00–01:30。", "rating": "Google 3.5 · 128 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Mei%20Li%20Xiao%20Chu%20105-111%20Thomson%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（日間麵包、蛋撻等輕食較平，蛋撻約 $14；晚市主菜約 $278–288，兩人套餐約 $680）", "name": "Bakehouse（灣仔）", "desc": "灣仔大王東街 14 號地舖 · 烘焙／咖啡店。以酸種麵包同蛋撻聞名嘅烘焙店；Google 4.4 分、3,064 則食評（公開地圖資料，非即時 Google）。星期一至四 08:00–21:00，星期五至日 08:00–21:30，約 17:00 起有晚市堂食，唔設訂座。", "rating": "Google 4.4 · 3,064 則", "url": "https://www.google.com/maps/search/?api=1&query=Bakehouse%2014%20Tai%20Wong%20Street%20East%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（薄餅約 $188–258，兩人分享薄餅加飲品大致落此範圍）", "name": "Little Napoli（灣仔）", "desc": "灣仔大王東街 6–16 號 · 拿坡里薄餅。意籍老闆經營嘅拿坡里薄餅店，石窯 400 度烤製；Google 4.1 分、859 則食評（Local Hong Kong，2026-12-02，非即時 Google）。", "rating": "Google 4.1 · 859 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Little%20Napoli%206-16%20Tai%20Wong%20Street%20East%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 標 $201–400，叉燒皇約 $188，海鮮菜式另計）", "name": "船記 Ship Kee（灣仔合和中心）", "desc": "灣仔皇后大道東 183 號合和中心 6 樓（2024 年已由船街 7 號遷入合和中心） · 粵菜／點心。點心、燒味同懷舊手工粵菜，招牌叉燒皇、頂肺湯；Google 3.9 分、436 則食評（公開地圖資料，非即時 Google）。營業 11:00–15:45、18:00–23:00。", "rating": "Google 3.9 · 436 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Ship%20Kee%206%2FF%20Hopewell%20Centre%20183%20Queen%27s%20Road%20East%20Wan%20Chai%20Hong%20Kong"}, {"price": "$200–300（OpenRice 標 $201–400）", "name": "生記飯店 Sang Kee Restaurant", "desc": "灣仔駱克道 353 號三湘大廈 3–4 樓 · 傳統粵菜。傳統手工粵菜、熱辣辣上桌；Google 4.0 分、約 1,373 則食評（公開地圖資料，非即時 Google）；座位較逼，建議預約。營業 12:00–14:30、18:00–23:00。", "rating": "Google 4 · 1,373 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Sang%20Kee%20Restaurant%20353%20Lockhart%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（和牛船麵 $148–158，加一後約 $163–174；OpenRice 標 $101–200，食評人均約 $150–250）", "name": "Thong Smith 通思密", "desc": "灣仔春園街 47–65 號新春園大廈地下 1–6 號舖 · 泰國船麵。曼谷船麵名店嘅海外首店，2026 年 3 月開業，8 小時香料豬血湯底，和牛、黑豚肉船麵；Google 約 4.0 分、約 170 則食評（Novovibe 引述，非即時 Google；另有來源列 3.8 分、91 則，日期較早），新店常要排隊。營業星期一至五 11:30–15:00、18:00–21:30，星期六日 11:30–21:30。", "rating": "Google 4 · 170 則", "url": "https://www.google.com/maps/search/?api=1&query=Thong%20Smith%2047-65%20Spring%20Garden%20Lane%20Wan%20Chai%20Hong%20Kong"}, {"price": "價位未能歸入單一價位帶：OpenRice 標 $201–400，食評人均約 $400–450（前菜約 $148、意粉約 $198–238、主菜約 $298–348）", "name": "Flagship", "desc": "灣仔船街 35 號地舖 · 西式／Fusion。船街中西 Fusion 小店，香煎章魚鬚、21 天熟成豬扒、冬蔭功大蝦意粉、金華火腿臘肉卡邦尼都有人推；Google 4.3 分、184 則食評（公開地圖資料，非即時 Google）；OpenRice 4.5 分、964 則食評。Google 列星期一至四只開午市 12:00–15:00，星期五六 12:00–22:30，星期日 17:30–22:00，去之前宜先確認。", "rating": "Google 4.3 · 184 則", "url": "https://www.google.com/maps/search/?api=1&query=Flagship%2035%20Ship%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$300 以上（食評人均約 $500，有食評寫 $730；手工意粉約 $188–238、半隻黃雞 $338，另加一服務費）", "name": "Trattoria Felino", "desc": "灣仔船街 1–7 號寶業大廈地下 3–4 號舖 · 那不勒斯風格意大利菜。那不勒斯風格小館，餐前麵包、卡邦尼蛋、海膽意粉有人推，亦有食評話偏鹹；Google 4.4 分、611 則食評（公開地圖資料，非即時 Google；另有來源列約 4.5 分、849 則，今次採用 Google 4.4 / 611）。OpenRice 4.0 分、92 則。營業星期一至四 18:00–23:00，星期五至日加 12:00–14:00 午市。", "rating": "Google 4.4 · 611 則", "url": "https://www.google.com/maps/search/?api=1&query=Trattoria%20Felino%20Ship%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$300 以上（OpenRice 人均 $401–800，Google 食評人均 $500+）", "name": "AMA Ristorante", "desc": "灣仔莊士敦道 208 號 25 樓 · 意大利／羅馬菜。羅馬出身主廚 Paolo Monti 主理，Amatriciana 意粉、碳烤牛扒、海鮮；Google 4.5 分、270 則食評（公開地圖資料，非即時 Google）。營業星期一至六 12:00–22:30，星期日 12:00–22:00。", "rating": "Google 4.5 · 270 則", "url": "https://www.google.com/maps/search/?api=1&query=AMA%20Ristorante%20208%20Johnston%20Road%2025%2FF%20Wan%20Chai%20Hong%20Kong"}, {"price": "$300 以上（午市御膳 $368–488，晚市廚師發辦 $1,288 起、鐵板燒 $1,088 起，均另加一服務費）", "name": "Minato", "desc": "灣仔港灣道 23 號鷹君中心地下 G4–G6 號舖 · 日本料理（鐵板燒／懷石／廚師發辦）。高級日式料理，有鐵板燒、懷石同廚師發辦；Google 4.5 分、114 則食評（Restaurant Guru 引述，非即時 Google），食評量較少。營業每日 12:00–15:00、18:00–22:30。", "rating": "Google 4.5 · 114 則", "url": "https://www.google.com/maps/search/?api=1&query=Minato%20Shop%20G4-G6%20Great%20Eagle%20Centre%2023%20Harbour%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 標 $101–200；午市套餐約 $80 已包飲品，食評人均約 $80–150）", "name": "KIN KAO（大王東街）", "desc": "灣仔大王東街 3 號大旺樓地舖 · 泰國菜。平價泰式小店，豬手、辣肉碎飯、船麵同海南雞飯都有人推；Google 4.0 分、468 則食評（公開地圖資料，非即時 Google）。灣仔另有蘭杜街分店（Google 4.1 分、63 則），今次只列食評較多嘅大王東街店。營業每日 12:00–22:00。", "rating": "Google 4 · 468 則", "url": "https://www.google.com/maps/search/?api=1&query=Kin%20Kao%203%20Tai%20Wong%20Street%20East%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 食評人均約 $131–150）", "name": "幸屋 Yuki House Ramen", "desc": "灣仔機利臣街 5–9A 號維昌大廈地舖 · 日式拉麵／沾麵。每日熬製豚骨拉麵，有金武士、黑蒜山藥同魚介豚骨款式；Google 4.2 分、546 則食評（公開地圖資料，非即時 Google）；OpenRice 約 4.5 分、1,200 則。營業星期一至六 11:00–16:00、17:30–22:00（Google 只列 11:00–16:00），星期日休息；午市常要排隊。", "rating": "Google 4.2 · 546 則", "url": "https://www.google.com/maps/search/?api=1&query=Yuki%20House%20Ramen%205-9A%20Gresson%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（漢堡約 $98–158，套餐約 $128；食評人均約 $100–200）", "name": "Honbo（灣仔月街）", "desc": "灣仔月街 1–3 號地下 C 舖（官方網站同 Google 地圖地址；舊址日街 6–7 號日新樓） · 美式鐵壓漢堡。本地人氣手工鐵壓漢堡，2020 年曾入選 Bloomberg 全球最佳漢堡榜；Google 4.2 分、687 則食評（Exa Places 公開資料，非即時 Google；Restaurant Guru 列 4.2 分、705 則）。營業每日 12:00–22:00（Google 列至 21:30）。", "rating": "Google 4.2 · 687 則", "url": "https://www.google.com/maps/search/?api=1&query=Honbo%201-3%20Moon%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（至極雞白湯拉麵 $99，三味鳥 $139；食評人均約 $100–125，U Food 列 $101–200）", "name": "鳥華亭 Torihana Tei", "desc": "灣仔交加里 22–30 號華都樓地下 15 號舖 · 日式雞白湯拉麵。主打雞白湯拉麵嘅小店，至極雞白湯拉麵、唐揚雞有人推；Google 4.2 分、362 則食評（Exa Places 公開資料，非即時 Google；Restaurant Guru 列 365 則）。營業每日 11:30–15:30、17:30–22:00，只收現金。", "rating": "Google 4.2 · 362 則", "url": "https://www.google.com/maps/search/?api=1&query=Torihana%20Tei%20Chicken%20Ramen%2022-30%20Cross%20Lane%20Wan%20Chai%20Hong%20Kong"}, {"price": "$300 以上（OpenRice 標 $801 以上；晚市套餐 $488 另加一，單點前菜約 $198–238、意粉約 $268、主菜約 $348）", "name": "Osteria Marzia", "desc": "灣仔菲林明道 41 號芬名酒店地舖 · 意大利菜／海鮮。主打南意海岸海鮮料理，紅蝦他他、手工意粉、炭烤魚有人推，亦有食評話性價比一般；Google 4.4 分、585 則食評（Exa Places 公開資料，非即時 Google）。營業每日 12:00–15:00，晚市 18:00 起（星期四至六至 23:45，星期日至 22:00）。", "rating": "Google 4.4 · 585 則", "url": "https://www.google.com/maps/search/?api=1&query=Osteria%20Marzia%20The%20Fleming%2041%20Fleming%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $50 以下；早餐／午餐餐單約 $47–67）", "name": "金鳳茶餐廳（灣仔春園街）", "desc": "灣仔春園街 41 號春園大廈地舖 · 港式茶餐廳／老牌茶記。灣仔老牌茶記，馳名無冰凍奶茶、菠蘿油、沙嗲牛肉麵同蛋撻；Google 3.6 分、1,894 則食評（Exa Places 公開資料，非即時 Google），評分低過 Page 一般 4.5 門檻，OpenRice 食評亦兩極。營業每日 07:00–18:45，午市常要等位。", "rating": "Google 3.6 · 1,894 則", "url": "https://www.google.com/maps/search/?api=1&query=Kam%20Fung%20Restaurant%2041%20Spring%20Garden%20Lane%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（來源列 $101–200，亦有資料列 $100–150）", "name": "Le Petit Saigon", "desc": "灣仔永豐街 16 號地舖 · 越式法包／越南菜。Black Sheep 旗下越式法包同越南菜小館，Banh Mi、越式湯河同春卷有人推；Google 4.2 分、約 148 則食評（Exa Places 公開資料，非即時 Google），食評量較少。營業每日 11:00–21:00。", "rating": "Google 4.2 · 148 則", "url": "https://www.google.com/maps/search/?api=1&query=Le%20Petit%20Saigon%2016%20Wing%20Fung%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $50 以下；米芝蓮標 $）", "name": "華姐清湯腩 Sister Wah（天后）", "desc": "天后電氣道 13 號 A1 舖 · 港式粉麵／牛腩。天后老牌清湯腩，米芝蓮必比登推介，招牌清湯牛腩同清湯牛三寶粉；公開地圖資料列 4.0 分、2,735 則食評，非即時 Google。舖址係天后電氣道，唔係謝斐道 144 號；天后一帶自 2016 年起屬灣仔區。每日 11:00–22:45。紅磡嘉里酒店另有分店。", "rating": "Google 4 · 2,735 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Sister%20Wah%2013%20Electric%20Road%20Tin%20Hau%20Hong%20Kong"}, {"price": "$200–300（OpenRice／新假期人均 $201–400；食評由約 $150 至 $400+ 不等）", "name": "呇 Qi House of Sichuan", "desc": "灣仔莊士敦道 60 號 J Senses 2 樓 12 號舖（可由船街入口上樓） · 川菜。灣仔近金鐘嘅時尚川菜館，薑牛、龍抄手、麻婆豆腐、水煮魚同辣子雞都有人推；Google 4.2 分、554 則食評（Restaurant Guru 引述，非即時 Google；Exa Places 另列約 530 則）。曾於 2016–2019 年獲米芝蓮一星，2026 年名單未見；官網同外賣頁 2026 年仍營業。", "rating": "Google 4.2 · 554 則", "url": "https://www.google.com/maps/search/?api=1&query=Qi%20House%20of%20Sichuan%20Shop%2012%202%2FF%20J%20Senses%2060%20Johnston%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$200–300（OpenRice 人均 $201–400；按人頭收費，食評約 $288–398／位）", "name": "渝川菜館 Yu Chuan Club", "desc": "灣仔廈門街 7–17 號百旺都中心 1 樓 B 室 · 川渝私房菜。廈門街樓上川渝私房菜，按人頭固定收費揀涼菜同熱菜，四川涼麵、酸菜魚、水煮魚同香麻泉水雞有人推；Google 4.4 分、241 則食評（Exa Places 公開資料，非即時 Google）。星期一至五有午市，星期六、日同假期只做晚市，宜提早訂位。", "rating": "Google 4.4 · 241 則", "url": "https://www.google.com/maps/search/?api=1&query=Yu%20Chuan%20Club%20Hundred%20City%20Centre%207-17%20Amoy%20Street%20Wan%20Chai%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200；午市套餐約 $70 起，晚市食評人均約 $150–290）", "name": "川館（大王東街）", "desc": "灣仔大王東街 3 號大旺樓地下 B 號舖 · 川菜／烤魚。大王東街地舖川菜，老壇酸菜魚、青花椒烤魚同辣子雞有人推，辣度可調；Google 4.3 分、67 則食評（Exa Places 公開資料，非即時 Google；Restaurant Guru 另列約 74 則），樣本偏少。OpenRice 約 4.5 分、128 則。每日約 11:00–22:00。同大旺樓 KIN KAO 係不同舖。", "rating": "Google 4.3 · 67 則", "url": "https://www.google.com/maps/search/?api=1&query=%E5%B7%9D%E9%A4%A8%203%20Tai%20Wong%20Street%20East%20Wan%20Chai%20Hong%20Kong"}, {"price": "$200–300（OpenRice 人均 $201–400；亦有來源列 $101–200，午市套餐通常較平）", "name": "天府人家 Sichuan Paradise", "desc": "灣仔盧押道 18 號海德中心 3 樓（謝斐道入口） · 川菜／火鍋。金鐘同灣仔之間嘅樓上川菜，有商務麵餐、小炒同川式火鍋，辣子雞、酸菜魚同生椒牛肉麵有人推；Google 4.1 分、314 則食評（Exa Places 公開資料，非即時 Google）。品牌官網仍列出營業；有近期食評話晚市偏貴、部分菜式水準不穩。", "rating": "Google 4.1 · 314 則", "url": "https://www.google.com/maps/search/?api=1&query=Sichuan%20Paradise%203%2FF%20One%20Capital%20Place%2018%20Luard%20Road%20Wan%20Chai%20Hong%20Kong"}, {"price": "$300 以上（OpenRice 人均 $401–800；午市自選五餸麻辣燙約 $108，食評午市人均約 $165）", "name": "紅粧蜀語 Sichuan Rouge", "desc": "銅鑼灣登龍街 1–29 號金朝陽中心二期 Midtown 27 樓 · 川菜。銅鑼灣高層川菜，由胡太清師傅同陳啟德師傅主理，午市自選麻辣燙同川式小菜套餐有人推，環境復古、有 VIP 卡拉 OK 房；Google 4.7 分、46 則食評（Exa Places 公開資料，非即時 Google；同日較早查 Google 地圖亦係 4.7 分，但列約 92 則，食評量有出入）。OpenRice 約 4.5–4.6 分、42 則，最近一篇係 2026 年 12 月 1 日。OpenRice 列人均 $401–800，但午市麻辣燙約 $108，午晚價位差異大。營業星期一至六 12:00–15:00、17:30–02:00，星期日及假期晚市至 01:00。", "rating": "Google 4.7 · 46 則", "url": "https://www.google.com/maps/search/?api=1&query=Sichuan%20Rouge%2027%2FF%20Midtown%20Soundwill%20Plaza%20II%201%20Tang%20Lung%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$200–300（OpenRice／新假期人均 $201–400）", "name": "三希樓 San Xi Lou（利舞臺廣場）", "desc": "銅鑼灣波斯富街 99 號利舞臺廣場 17 樓 B 號舖 · 川菜／粵菜。利舞臺廣場樓上川粵菜，也有點心，招牌水煮桂花魚、酸菜魚、片皮燒鵝同木桶豆腐花有人推；Google 4.1 分、759 則食評（Exa Places 公開資料，非即時 Google；Rockpin 另列約 773 則，同日較早查 Google 地圖列約 789 則），食評多但分數一般，低過 Page 一般 4.5 門檻。OpenRice 約 4.6 分、176 則。每日約 11:00–22:00。", "rating": "Google 4.1 · 759 則", "url": "https://www.google.com/maps/search/?api=1&query=San%20Xi%20Lou%20Shop%20B%2017%2FF%20Lee%20Theatre%20Plaza%2099%20Percival%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $51–100；午餐鮮椒魚約 $88）", "name": "偉偉川菜 Andy's Kitchen（利發大廈）", "desc": "銅鑼灣渣甸坊 30–36 號利發大廈 2 樓 205 號舖 · 川菜。渣甸坊舊式商場樓上小店，四川老闆主理，鮮椒魚、鮮椒牛肉同辣子雞有人推，環境樸素、席位少、唔易搵；Google 4.4 分、54 則食評（Exa Places 公開資料，非即時 Google；同日較早查 Google 地圖列 4.3 分、69 則，有出入）。OpenRice 約 3.5–3.6 分、36 則，評價參差；大眾點評（Apple Maps 引述）4.7 分、117 則。每日約 12:00–21:00。西營盤另有分店同私房菜。", "rating": "Google 4.4 · 54 則", "url": "https://www.google.com/maps/search/?api=1&query=Andy%27s%20Kitchen%20%E5%81%89%E5%81%89%E5%B7%9D%E8%8F%9C%20Shop%20205%202%2FF%20Lee%20Fat%20Building%2030-36%20Jardine%27s%20Crescent%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$200–300（OpenRice 人均 $201–400；食評列晚市按人頭約 $360／位，加一與否食評說法不一）", "name": "四姐川菜（銅鑼灣）SiJie", "desc": "銅鑼灣耀華街 3 號百樂中心 10 樓 · 川菜／私房菜。銅鑼灣樓上川菜老店，按人頭收費配涼菜同熱菜，四川涼麵、水煮魚同酸菜魚有人推，亦有食評話偏咸、環境嘈；Google 4.1 分、262 則食評（Exa Places 公開資料，非即時 Google；同日較早查 Google 地圖列 4.1 分、279 則）。OpenRice 約 4.1 分、385 則。星期一至六 11:30–14:30、18:30–22:30，星期日同假期只做晚市。灣仔告士打道分店 OpenRice 已標已結業，唔在此列。", "rating": "Google 4.1 · 262 則", "url": "https://www.google.com/maps/search/?api=1&query=SiJie%20Sichuan%20Restaurant%2010%2FF%20Bartlock%20Centre%203%20Yiu%20Wa%20Street%20Causeway%20Bay%20Hong%20Kong"}, {"price": "$100–200（OpenRice／FeeHK 人均 $101–200；午市套餐約 $58–78）", "name": "天府川菜（天后清風街）", "desc": "天后清風街 12 號清風大廈地舖 · 川菜。天后清風街地舖川菜小店，家庭式經營，麻婆豆腐飯、酸菜魚同口水雞有人推，亦有食評話服務慢；Google 4.1 分、23 則食評（Exa Places 公開資料，非即時 Google；Restaurant Guru 引述 Google 約 4.0–4.1 分、26 則），樣本小。OpenRice 4.5 分、80 則。每日約 11:00–23:00。同灣仔盧押道「天府人家」係不同舖。", "rating": "Google 4.1 · 23 則", "url": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E5%BA%9C%E5%B7%9D%E8%8F%9C%2012%20Tsing%20Fung%20Street%20Tin%20Hau%20Hong%20Kong"}, {"price": "$100 以下（FeeHK 人均 $51–100；酸菜魚或水煮魚配白飯約 $68，四餸麵約 $45）", "name": "麻王 Spicy Kingdom（灣仔）", "desc": "灣仔灣仔道 177 號保和大廈地下 H 舖 · 川菜／粉麵。以外賣為主嘅平價川菜小店，堂食位得幾個，一人份酸菜魚、水煮魚同麻辣燙粉麵有人推。Google 地圖於 2026 年 12 月 8 日仍列出灣仔店，評分 4.3 分、10 則，樣本好小。銅鑼灣麻王分店 OpenRice 已標已結業，唔係呢間灣仔店。", "rating": "Google 4.3 · 10 則", "url": "https://www.google.com/maps/search/?api=1&query=%E9%BA%BB%E7%8E%8B%20Spicy%20Kingdom%20Shop%20H%20G%2FF%20Pao%20Woo%20Mansion%20177%20Wan%20Chai%20Road%20Wan%20Chai%20Hong%20Kong"}]}, {"section": "東區 Eastern", "items": [{"price": "$100–200（Google $$ 中等）", "name": "Pici (Taikoo Place)", "desc": "鰲魚涌太古坊 · 意大利粉麵。太古坊分店 Google 4.8 分、超過 2,100 則食評，東區意粉的穩定之選。", "rating": "Google 4.8 · 2,103 則", "url": "https://www.google.com/maps/search/?api=1&query=Pici%20Lincoln%20House%20Taikoo%20Place%20979%20King%27s%20Road%20Quarry%20Bay%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "CouCou Hotpot Reserve", "desc": "太古城英皇道 · 火鍋。太古火鍋，Google 4.9 分、超過 1,600 則食評，評分同數量都很高。", "rating": "Google 4.9 · 1,657 則", "url": "https://www.google.com/maps/search/?api=1&query=CouCou%20Hotpot%20Reserve%201111%20King%27s%20Road%20Taikoo%20Shing%20Hong%20Kong"}, {"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（北角）", "desc": "北角和富中心 · 川菜。北角分店 Google 4.8 分、871 則食評；呢個牌子多區分店都係高分加多評。", "rating": "Google 4.8 · 871 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%2021-53%20Wharf%20Road%20North%20Point%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "À Poêle", "desc": "太古城 · 法國／西餐。太古城西餐，Google 4.7 分、351 則食評，數量比同區其他店略少，但評分夠高。", "rating": "Google 4.7 · 351 則", "url": "https://www.google.com/maps/search/?api=1&query=A%20Poele%20Shop%20514%20Taikoo%20Shing%205%20Tai%20Yue%20Avenue%20Hong%20Kong"}, {"price": "$100 以下（同一品牌中環店 Google $ ）", "name": "添好運 Tim Ho Wan（太古城）", "desc": "太古城太古道 · 點心。太古城分店 Google 4.6 分、216 則食評，達到東區放寬後的評分及食評量門檻。", "rating": "Google 4.6 · 216 則", "url": "https://www.google.com/maps/search/?api=1&query=Tim%20Ho%20Wan%20Han%20Kung%20Mansion%2026%20Taikoo%20Shing%20Road%20Hong%20Kong"}, {"price": "$100 以下", "name": "安利魚蛋粉麵 On Lee", "desc": "筲箕灣東大街 22 號地舖 · 魚蛋粉麵。筲箕灣手打魚蛋粉老店；Google 3.8 分、2,166 則食評（公開地圖資料，非即時 Google），評分低過 Page 一般門檻。約 09:00–19:00，星期四休息。", "rating": "Google 3.8 · 2,166 則", "url": "https://www.google.com/maps/search/?api=1&query=On%20Lee%20Noodle%20Shop%2022%20Shau%20Kei%20Wan%20Main%20Street%20East%20Hong%20Kong"}, {"price": "$100 以下", "name": "低調高手大街小食", "desc": "筲箕灣東大街 76A 號地下 B3 號舖 · 雞蛋仔／格仔餅。即叫即整雞蛋仔，外脆內軟，常要排隊；Google 4.2 分、1,091 則食評（公開地圖資料／Exa Places，非即時 Google）。每日約 13:00–21:00；2026 年食評對質素有分歧。", "rating": "Google 4.2 · 1,091 則", "url": "https://www.google.com/maps/search/?api=1&query=Master%20Low-key%20Food%20Shop%2076A%20Shau%20Kei%20Wan%20Main%20Street%20East%20Hong%20Kong"}, {"price": "$100–200（沾麵約 $118–145；食評人均約 $110–122）", "name": "麵鮮醬油房周月 Shugetsu（海光街）", "desc": "鰂魚涌海光街 30 號地舖 · 日式沾麵／拉麵。鰂魚涌沾麵店；Google 3.7 分、409 則食評（公開地圖資料／Exa Places，非即時 Google），評分低過 Page 一般門檻。2026 年米芝蓮必比登名單上嘅係周月中環店，呢間海光街分店未見喺名單。每日約 12:00–21:00。", "rating": "Google 3.7 · 409 則", "url": "https://www.google.com/maps/search/?api=1&query=Shugetsu%20Ramen%2030%20Hoi%20Kwong%20Street%20Quarry%20Bay%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200；湯咖喱約 $100–158）", "name": "Asiri", "desc": "鰂魚涌海光街 11 號漢威大廈地下 1A 號舖 · 北海道湯咖喱。北海道湯咖喱；Google 4.2 分、293 則食評（公開地圖資料／Exa Places，非即時 Google）。星期一至六 11:45–15:00 及 16:30–21:30，星期日休息。", "rating": "Google 4.2 · 293 則", "url": "https://www.google.com/maps/search/?api=1&query=Asiri%2011%20Hoi%20Kwong%20Street%20Quarry%20Bay%20Hong%20Kong"}, {"price": "$100 以下（OpenRice 人均 $51–100；食評人均約 $72–117）", "name": "馬來亞春色綠野景緻艷雅 Malayan Restaurant", "desc": "鰂魚涌英皇道 881 號麗華樓地舖 · 馬來西亞菜／喇沙。鰂魚涌馬來西亞粉麵小店，主打喇沙；Google 約 3.9 分、229 則食評（公開地圖資料，非即時 Google），評分低過 Page 一般門檻。冇馬來西亞菜分類，所以按主打歸入粉麵。", "rating": "Google 3.9 · 229 則", "url": "https://www.google.com/maps/search/?api=1&query=Malayan%20Restaurant%20881%20King%27s%20Road%20Quarry%20Bay%20Hong%20Kong"}, {"price": "$100 以下（拿破崙焦糖千層蛋撻約 $18）", "name": "Hashtag B（鰂魚涌）", "desc": "鰂魚涌華蘭路 25 號太古坊栢克大廈地舖 · 蛋撻／烘焙。太古坊烘焙店，千層蛋撻出名，數量有限；Google 4.7 分、65 則食評（公開地圖資料／Exa Places，非即時 Google），樣本少。星期一至五 09:00–17:30，週末休息。", "rating": "Google 4.7 · 65 則", "url": "https://www.google.com/maps/search/?api=1&query=Hashtag%20B%20Park%20House%2025%20Westlands%20Road%20Quarry%20Bay%20Hong%20Kong"}]}, {"section": "南區 Southern", "items": [{"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（香港仔）", "desc": "香港仔中心 · 川菜。香港仔川菜，Google 4.8 分、380 則食評，係南區里面評分最高其中一間。", "rating": "Google 4.8 · 380 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Aberdeen%20Centre%20Hong%20Kong"}, {"price": "價位未核實", "name": "N+ BURGER（黃竹坑）", "desc": "黃竹坑 THE SOUTHSIDE · 漢堡。黃竹坑購物地鐵站下的漢堡店，Google 4.7 分、410 則食評。", "rating": "Google 4.7 · 410 則", "url": "https://www.google.com/maps/search/?api=1&query=N%2B%20BURGER%20THE%20SOUTHSIDE%2011%20Heung%20Yip%20Road%20Wong%20Chuk%20Hang%20Hong%20Kong"}, {"price": "價位未核實", "name": "Pane e Latte", "desc": "赤柱市場 · 西式／咖啡餐。赤柱海旁西式餐，Google 4.6 分、近 950 則食評，係南區食評量最多的高分店之一。", "rating": "Google 4.6 · 946 則", "url": "https://www.google.com/maps/search/?api=1&query=Pane%20e%20Latte%2025%20Stanley%20Market%20Road%20Stanley%20Hong%20Kong"}, {"price": "價位未核實", "name": "Bubbles & Wines Stanley", "desc": "赤柱大街 · 歐洲菜／酒窖餐廳。赤柱歐洲菜及酒窖餐廳，Google 4.8 分、173 則食評；星期一至三休息。南區高分店食評量普遍較少，呢間達到放寬後的門檻。", "rating": "Google 4.8 · 173 則", "url": "https://www.google.com/maps/search/?api=1&query=Bubbles%20%26%20Wines%2026%20Stanley%20Main%20Street%20Stanley%20Hong%20Kong"}, {"price": "價位未核實", "name": "花見山下（黃竹坑）", "desc": "黃竹坑 One Island South · 日本菜。黃竹坑香葉道的日本料理，Google 4.9 分、221 則食評，評分係南區最高其中一間。", "rating": "Google 4.9 · 221 則", "url": "https://www.google.com/maps/search/?api=1&query=%E8%8A%B1%E8%A6%8B%E5%B1%B1%E4%B8%8B%20Shop%20G07%20One%20Island%20South%202%20Heung%20Yip%20Road%20Wong%20Chuk%20Hang%20Hong%20Kong"}, {"price": "$200–300（OpenRice 標 $201–400；食評晚餐約 $200、午餐約 $250–390）", "name": "Limewood", "desc": "淺水灣海灘道 28 號 The Pulse 地下 103–104 號舖 · 海灘餐廳／海鮮。淺水灣海灘餐廳，48 小時豬肋骨同 churros 出名；Google 4.2 分、520 則食評（公開地圖資料／Exa Places，非即時 Google）。每日約 11:30–22:00，週末下晝要等位。", "rating": "Google 4.2 · 520 則", "url": "https://www.google.com/maps/search/?api=1&query=Limewood%20The%20Pulse%2028%20Beach%20Road%20Repulse%20Bay%20Hong%20Kong"}, {"price": "$200–300（OpenRice 標 $201–400；食評約 $200–250）", "name": "Sip Song", "desc": "淺水灣海灘道 28 號 The Pulse 1 樓 114 及 115 號舖 · 泰國菜。淺水灣海景泰菜，炭烤海鱸魚同芒果糯米飯出名；Google 4.4 分、433 則食評（公開地圖資料／Exa Places，非即時 Google）。每日 11:30–22:00；有食評話份量細、唔平。", "rating": "Google 4.4 · 433 則", "url": "https://www.google.com/maps/search/?api=1&query=Sip%20Song%20The%20Pulse%2028%20Beach%20Road%20Repulse%20Bay%20Hong%20Kong"}, {"price": "價位未核實（OpenRice 標 $201–400；食評由約 $300 至 $1,500 不等）", "name": "Cococabana", "desc": "石澳石澳泳灘大樓地下 · 地中海菜／海鮮。石澳泳灘（唔係大浪灣）海邊地中海菜；Google 3.9 分、379 則食評（公開地圖資料／Restaurant Guru，非即時 Google），評分低過 Page 一般門檻，OpenRice 食評多數投訴服務。", "rating": "Google 3.9 · 379 則", "url": "https://www.google.com/maps/search/?api=1&query=Cococabana%20Shek%20O%20Beach%20Building%20Shek%20O%20Hong%20Kong"}, {"price": "價位未核實（OpenRice 一篇晚市食評人均約 $250）", "name": "避風塘小廚（香港仔魚市場）", "desc": "香港仔石排灣道 102 號香港仔魚市場 · 避風塘小炒／海鮮。香港仔魚市場內嘅小炒，香港旅遊發展局「香港好味」有介紹。搵唔到 Google 評分，呢度用 OpenRice 4 分、6 篇食評（公開資料，非 Google），樣本好少。", "rating": "Google 4 · 6 則", "url": "https://www.google.com/maps/search/?api=1&query=Aberdeen%20Typhoon%20Shelter%20Kitchen%20102%20Shek%20Pai%20Wan%20Road%20Aberdeen%20Hong%20Kong"}, {"price": "$300 以上（人均約 $401–800；午市套餐 $312 起、晚市 $636 起，連服務費）", "name": "玉 Jade", "desc": "黃竹坑海洋徑 3 號香港富麗敦海洋公園酒店 2 樓 · 粵菜／點心。海洋公園酒店海景粵菜廳，手工點心同燉湯出名；Google 4.1 分、51 則食評（公開地圖資料／Exa Places，非即時 Google），樣本少，OpenRice 4 分、65 篇。未見獲 2026 年米芝蓮星級；有食評話上菜慢。", "rating": "Google 4.1 · 51 則", "url": "https://www.google.com/maps/search/?api=1&query=Jade%20Fullerton%20Ocean%20Park%20Hotel%203%20Ocean%20Drive%20Wong%20Chuk%20Hang%20Hong%20Kong"}, {"price": "$100–200（OpenRice 人均 $101–200；有食評 $330–400+）", "name": "Bamboo Thai（THE SOUTHSIDE）", "desc": "黃竹坑香葉道 11 號 THE SOUTHSIDE 2 樓 204 號舖 · 泰國菜。黃竹坑站上蓋商場泰菜，火山排骨出名；Google 4.3 分、129 則食評（公開地圖資料／Exa Places，非即時 Google），OpenRice 4.5 分、67 篇。每日 12:00–22:00。", "rating": "Google 4.3 · 129 則", "url": "https://www.google.com/maps/search/?api=1&query=Bamboo%20Thai%20Shop%20204%20THE%20SOUTHSIDE%2011%20Heung%20Yip%20Road%20Wong%20Chuk%20Hang%20Hong%20Kong"}]}, {"section": "油尖旺區 Yau Tsim Mong", "items": [{"price": "$100–200（Google $$ 中等）", "name": "Pici (Tsim Sha Tsui)", "desc": "尖沙咀漆咸道南 · 意大利粉麵。尖沙咀分店 Google 4.7 分、超過 2,100 則食評。", "rating": "Google 4.7 · 2,160 則", "url": "https://www.google.com/maps/search/?api=1&query=Pici%20Windsor%20Mansion%20Chatham%20Road%20South%20Tsim%20Sha%20Tsui%20Hong%20Kong"}, {"price": "$300 以上（Google $$$$ ）", "name": "aqua", "desc": "尖沙咀中間道 H Zentre · 高空西餐／融合菜。尖沙咀高空餐廳，Google 4.5 分、近 2,900 則食評，人氣同景觀都高。", "rating": "Google 4.5 · 2,885 則", "url": "https://www.google.com/maps/search/?api=1&query=aqua%2017%2FF%20H%20Zentre%2015%20Middle%20Road%20Tsim%20Sha%20Tsui%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "ÔDELICE (Tsim Sha Tsui)", "desc": "尖沙咀彌敦道 · 法國菜。Google 4.4 分但有 1,100 多則；OpenRice 2026 法國菜銀獎。", "rating": "Google 4.4 · 1,102 則", "url": "https://www.google.com/maps/search/?api=1&query=ODELICE%20Nathan%20Road%20Tsim%20Sha%20Tsui%20Hong%20Kong"}, {"price": "價位未核實", "name": "Seoul Noodles（旺角）", "desc": "旺角花園街 · 韓國麵。旺角韓國麵，Google 4.7 分、768 則食評，係旺角裡面評分同數量都較高的店。", "rating": "Google 4.7 · 768 則", "url": "https://www.google.com/maps/search/?api=1&query=Seoul%20Noodles%201%20Fa%20Yuen%20Street%20Mong%20Kok%20Hong%20Kong"}, {"price": "價位未核實", "name": "Tsukanto（ELEMENTS）", "desc": "尖沙咀柯士甸道 ELEMENTS · 日式炸豬排。九龍站 ELEMENTS 的炸豬排，Google 4.6 分、408 則食評。", "rating": "Google 4.6 · 408 則", "url": "https://www.google.com/maps/search/?api=1&query=Tsukanto%20Shop%201002%20ELEMENTS%201%20Austin%20Road%20West%20Hong%20Kong"}, {"price": "價位未核實", "name": "Twins Liangpi Limited（旺角）", "desc": "旺角黑布街 · 涼皮／西北面食。米芝蓮 2026 必比登；Google 4.6 分、347 則食評，旺角涼皮名店。", "rating": "Google 4.6 · 347 則 · 必比登 2026", "url": "https://www.google.com/maps/search/?api=1&query=Twins%20Liangpi%20Limited%2099%20Hak%20Po%20Street%20Mong%20Kok%20Hong%20Kong"}, {"price": "價位未核實", "name": "Ruên Thai & Vietnamese", "desc": "尖東 Tsim Sha Tsui Centre · 泰國及越南菜。尖東泰越菜，Google 4.5 分、545 則食評。", "rating": "Google 4.5 · 545 則", "url": "https://www.google.com/maps/search/?api=1&query=Ruen%20Thai%20Vietnamese%20Tsim%20Sha%20Tsui%20Centre%2066%20Mody%20Road%20Hong%20Kong"}, {"price": "$100 以下（同一品牌中環店 Google $ ）", "name": "添好運 Tim Ho Wan（K11）", "desc": "尖沙咀 K11 · 點心。尖沙咀 K11 分店 Google 4.5 分、900 多則食評，比原店一些評分略高。", "rating": "Google 4.5 · 909 則", "url": "https://www.google.com/maps/search/?api=1&query=Tim%20Ho%20Wan%20K11%20Art%20Mall%2018%20Hanoi%20Road%20Tsim%20Sha%20Tsui%20Hong%20Kong"}]}, {"section": "深水埗區 Sham Shui Po", "items": [{"price": "價位未核實", "name": "金酒屋 KINZAKAYA", "desc": "長沙灣道 · 日本菜。長沙灣日本菜，Google 4.5 分、281 則食評；深水埗區高分加多評的店較少，因此門檻稍為放寬。", "rating": "Google 4.5 · 281 則", "url": "https://www.google.com/maps/search/?api=1&query=KINZAKAYA%20909%20Cheung%20Sha%20Wan%20Road%20Hong%20Kong"}, {"price": "價位未核實", "name": "Mr.O Restaurant", "desc": "長沙灣 · 蠔批／西式。長沙灣西餐（店舖自己以蠔批薄餅為賣點），Google 4.8 分、270 則食評。", "rating": "Google 4.8 · 270 則", "url": "https://www.google.com/maps/search/?api=1&query=Mr.O%20Restaurant%20Cheung%20Sha%20Wan%20Road%20Hong%20Kong"}, {"price": "價位未核實", "name": "迎麵", "desc": "長沙灣道 · 粉麵。長沙灣粉麵店，Google 4.6 分、236 則食評。", "rating": "Google 4.6 · 236 則", "url": "https://www.google.com/maps/search/?api=1&query=%E8%BF%8E%E9%BA%B5%20883%20Cheung%20Sha%20Wan%20Road%20Hong%20Kong"}, {"price": "價位未核實", "name": "Hak Po Alley", "desc": "長沙灣道 · 台灣菜。長沙灣台灣菜，Google 4.4 分但有 462 則食評，係這區食評量較多的一間。", "rating": "Google 4.4 · 462 則", "url": "https://www.google.com/maps/search/?api=1&query=Hak%20Po%20Alley%20883%20Cheung%20Sha%20Wan%20Road%20Hong%20Kong"}, {"price": "價位未核實", "name": "GINZA ENZO Yakiniku", "desc": "荔枝角 D2 Place ONE · 日式燒肉。荔枝角日式燒肉，Google 4.7 分、277 則食評，係深水埗區少數評分同食評量都達標的店。", "rating": "Google 4.7 · 277 則", "url": "https://www.google.com/maps/search/?api=1&query=GINZA%20ENZO%20Yakiniku%20Shop%20302%20D2%20Place%20ONE%209%20Cheung%20Yee%20Street%20Lai%20Chi%20Kok%20Hong%20Kong"}]}, {"section": "九龍城區 Kowloon City", "items": [{"price": "價位未核實", "name": "Ebeneezer's Kebabs & Pizzeria（紅磡）", "desc": "紅磡智周街 · 印度／中東菜、kebab。紅磡哈拉食店，Google 4.8 分、超過 2,200 則食評，係九龍城區目前最符合「高分加多評」的店。", "rating": "Google 4.8 · 2,207 則", "url": "https://www.google.com/maps/search/?api=1&query=Ebeneezer%27s%20Kebabs%20Pizzeria%20Hung%20Hom%20Gardens%203%20Tsing%20Chau%20Street%20Hong%20Kong"}, {"price": "價位未核實", "name": "O'Thai", "desc": "紅磡黃埔花園德豐街 · 泰國菜。黃埔泰國菜，Google 4.6 分、163 則食評；九龍城泰餐街許多店食評多但評分約 3.8 至 4.2，呢間較符合高分加多評的準則。", "rating": "Google 4.6 · 163 則", "url": "https://www.google.com/maps/search/?api=1&query=O%27Thai%20One%20Harbourfront%2018%20Tak%20Fung%20Street%20Whampoa%20Garden%20Hung%20Hom%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "農耕記 湖南土菜（黃埔）", "desc": "紅磡黃埔新天地 · 湖南菜。黃埔湖南菜，Google 4.5 分、271 則食評，達到這區放寬後的評分及食評量門檻。", "rating": "Google 4.5 · 271 則", "url": "https://www.google.com/maps/search/?api=1&query=%E8%BE%B2%E8%80%95%E8%A8%98%20%E6%B9%96%E5%8D%97%E5%9C%9F%E8%8F%9C%20Shop%20115%207%20Tak%20On%20Street%20Whampoa%20Garden%20Hung%20Hom%20Hong%20Kong"}, {"price": "$100–200（OpenRice 薄餅約 $118–148）", "name": "Mama Mia! Pizzeria", "desc": "九龍城南角道 · 意大利薄餅。九龍城薄餅店，Google 4.5 分、259 則食評；即叫即製，係九龍城主街少數高分加多評的店。", "rating": "Google 4.5 · 259 則", "url": "https://www.google.com/maps/search/?api=1&query=Mama%20Mia%20Pizzeria%205%20Nam%20Kok%20Road%20Kowloon%20City%20Hong%20Kong"}, {"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（啟德嘉峯匯）", "desc": "啟德嘉峯匯 · 川菜。啟德嘉峯匯分店 Google 4.9 分、682 則食評；品牌官網仍列出此分店營業。", "rating": "Google 4.9 · 682 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Shop%2010%201%2FF%20K.Summit%209%20Muk%20Tai%20Street%20Kai%20Tak%20Hong%20Kong"}]}, {"section": "黃大仙區 Wong Tai Sin", "items": [{"price": "$100–200（Google $$ 中等）", "name": "十二味 Twelve Flavors（黃大仙）", "desc": "黃大仙中心 · 川菜。黃大仙中心分店 Google 4.9 分、超過 1,100 則食評，係這區最穩定的高分高量店。", "rating": "Google 4.9 · 1,104 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Wong%20Tai%20Sin%20Plaza%20Ching%20Tak%20Street%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "添好運 Tim Ho Wan（Mikiki）", "desc": "新蒲崗 Mikiki · 點心。新蒲崗分店 Google 4.7 分、247 則食評，評分比部分旅遊點心店更穩。", "rating": "Google 4.7 · 247 則", "url": "https://www.google.com/maps/search/?api=1&query=Tim%20Ho%20Wan%20Mikiki%20638%20Prince%20Edward%20Road%20East%20San%20Po%20Kong%20Hong%20Kong"}, {"price": "$100 以下（Google $ ；OpenRice $51–100）", "name": "Sky Kitchen 天廚海南雞（新蒲崗）", "desc": "新蒲崗景福街 · 海南雞／新加坡菜。新蒲崗海南雞店，Google 4.5 分、231 則食評，價位偏宜。", "rating": "Google 4.5 · 231 則", "url": "https://www.google.com/maps/search/?api=1&query=Sky%20Kitchen%2083-97%20King%20Fuk%20Street%20San%20Po%20Kong%20Hong%20Kong"}, {"price": "價位未核實", "name": "農耕記 湖南土菜（黃大仙中心北館）", "desc": "黃大仙中心北館 · 湖南菜。黃大仙中心北館的湖南菜，Google 4.6 分、181 則食評；這區高分店食評量普遍較少，呢間達到放寬後的門檻。", "rating": "Google 4.6 · 181 則", "url": "https://www.google.com/maps/search/?api=1&query=%E8%BE%B2%E8%80%95%E8%A8%98%20%E6%B9%96%E5%8D%97%E5%9C%9F%E8%8F%9C%20Temple%20Mall%20North%20136%20Lung%20Cheung%20Road%20Wong%20Tai%20Sin%20Hong%20Kong"}, {"price": "$100 以下（OpenRice $51–100）", "name": "陳儀興滷水鵝專門店（新蒲崗）", "desc": "新蒲崗崇齡街 · 滷水鵝／粵菜。新蒲崗滷水鵝店，Google 4.9 分、64 則食評；今次黃大仙區按放寬準則收錄。堂食至下午五時，唔好同爵祿街的陳儀興玫瑰餐廳混淆。", "rating": "Google 4.9 · 64 則", "url": "https://www.google.com/maps/search/?api=1&query=%E9%99%B3%E5%84%80%E8%88%88%E6%BB%B7%E6%B0%B4%E9%B5%9D%E5%B0%88%E9%96%80%E5%BA%97%2046%20Shung%20Ling%20Street%20San%20Po%20Kong%20Hong%20Kong"}]}, {"section": "觀塘區 Kwun Tong", "items": [{"price": "價位未核實", "name": "Jeonpo Meat Shop（觀塘）", "desc": "觀塘成業街 · 韓國菜。觀塘韓國焼肉，Google 4.9 分、404 則食評。", "rating": "Google 4.9 · 404 則", "url": "https://www.google.com/maps/search/?api=1&query=Jeonpo%20Meat%20Shop%20TG%20Place%2010%20Shing%20Yip%20Street%20Kwun%20Tong%20Hong%20Kong"}, {"price": "價位未核實", "name": "泰金鍋 Thai Pot（觀塘）", "desc": "觀塘亞太中心 · 泰式火鍋。觀塘泰式火鍋放題，Google 4.8 分、近 300 則食評。", "rating": "Google 4.8 · 299 則", "url": "https://www.google.com/maps/search/?api=1&query=Thai%20Pot%20414%20Kwun%20Tong%20Road%20Hong%20Kong"}, {"price": "價位未核實", "name": "Habib's Indian & Middle Eastern Food（觀塘）", "desc": "觀塘弧形街 · 印度／中東菜。觀塘印度及中東菜，Google 4.7 分、244 則食評。", "rating": "Google 4.7 · 244 則", "url": "https://www.google.com/maps/search/?api=1&query=Habib%27s%20Indian%20Middle%20Eastern%20Food%2094-96%20How%20Ming%20Street%20Kwun%20Tong%20Hong%20Kong"}, {"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（裕民坊）", "desc": "觀塘裕民坊 YM² · 川菜。觀塘裕民坊分店 Google 4.9 分、超過 1,200 則食評，係觀塘區評分同食評量都最高其中一間。", "rating": "Google 4.9 · 1,223 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Shop%20308%203%2FF%20YM2%2033%20Hip%20Wo%20Street%20Kwun%20Tong%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "TableSpoon", "desc": "觀塘駿業街銀八 · 西餐。觀塘工業區的西餐廳，Google 4.7 分、197 則食評，達到這區放寬後的門檻；星期日休息。", "rating": "Google 4.7 · 197 則", "url": "https://www.google.com/maps/search/?api=1&query=TableSpoon%201%2FF%20Ginz%208%2044%20Tsun%20Yip%20Street%20Kwun%20Tong%20Hong%20Kong"}]}, {"section": "葵青區 Kwai Tsing", "items": [{"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（青衣城）", "desc": "青衣城 · 川菜。青衣城分店 Google 4.8 分、427 則食評。", "rating": "Google 4.8 · 427 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Maritime%20Square%2033%20Tsing%20King%20Road%20Tsing%20Yi%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "Paradise Dynasty 樂天皇朝（青衣城）", "desc": "青衣城 · 上海菜。青衣城滬菜，Google 4.8 分、超過 8,600 則食評，係葵青區食評量最高其中一間；週末可能要長隊。", "rating": "Google 4.8 · 8,619 則", "url": "https://www.google.com/maps/search/?api=1&query=Paradise%20Dynasty%20Shop%20310B%20Maritime%20Square%2033%20Tsing%20King%20Road%20Tsing%20Yi%20Hong%20Kong"}, {"price": "價位未核實", "name": "QUE Cafe（葵芳新都會廣場）", "desc": "葵芳新都會廣場 · 日式／西餐。葵芳新都會廣場的日式餐，Google 4.7 分、577 則食評。", "rating": "Google 4.7 · 577 則", "url": "https://www.google.com/maps/search/?api=1&query=QUE%20Cafe%20Metroplaza%20Hing%20Fong%20Road%20Kwai%20Fong%20Hong%20Kong"}, {"price": "價位未核實", "name": "Twinkle Elephant（青衣城）", "desc": "青衣城 · 泰國菜。青衣城泰國菜，Google 4.5 分、855 則食評，評分同數量都穩。", "rating": "Google 4.5 · 855 則", "url": "https://www.google.com/maps/search/?api=1&query=Twinkle%20Elephant%20Maritime%20Square%20Tsing%20King%20Road%20Tsing%20Yi%20Hong%20Kong"}, {"price": "$100 以下（Google $ 便宜）", "name": "Chalet Snack Shop", "desc": "青衣青康路 · 日本菜。青衣日式小食店，Google 4.7 分、301 則食評，價位偏宜；星期日休息。", "rating": "Google 4.7 · 301 則", "url": "https://www.google.com/maps/search/?api=1&query=Chalet%20Snack%20Shop%20Ching%20Hong%20Road%20Tsing%20Yi%20Hong%20Kong"}]}, {"section": "荃灣區 Tsuen Wan", "items": [{"price": "價位未核實", "name": "呷哺呷哺（荃灣廣場）", "desc": "荃灣廣場 · 涮涮鍋。荃灣廣場涮涮鍋，Google 4.8 分、573 則食評。", "rating": "Google 4.8 · 573 則", "url": "https://www.google.com/maps/search/?api=1&query=%E5%91%B7%E5%93%BA%E5%91%B7%E5%93%BA%20Tsuen%20Wan%20Plaza%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "十二味 Twelve Flavors（如心廣場）", "desc": "荃灣如心廣場 Nina Mall · 川菜。荃灣如心廣場分店 Google 4.8 分、超過 1,000 則食評。", "rating": "Google 4.8 · 1,033 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Nina%20Mall%2098%20Tai%20Ho%20Road%20Tsuen%20Wan%20Hong%20Kong"}, {"price": "價位未核實", "name": "大滾友火鍋 Big Boils Club（荃灣）", "desc": "荃灣青山公路 · 火鍋。荃灣火鍋，Google 4.6 分、440 則食評。", "rating": "Google 4.6 · 440 則", "url": "https://www.google.com/maps/search/?api=1&query=Big%20Boils%20Club%20125-133%20Castle%20Peak%20Road%20Tsuen%20Wan%20Hong%20Kong"}, {"price": "價位未核實", "name": "爹仔串燒", "desc": "荃灣荃昌中心 · 串燒。荃灣串燒店，Google 4.8 分、286 則食評。", "rating": "Google 4.8 · 286 則", "url": "https://www.google.com/maps/search/?api=1&query=%E7%88%B9%E4%BB%94%E4%B8%B2%E7%87%92%20Tsuen%20Cheong%20Centre%20Sai%20Lau%20Kok%20Road%20Tsuen%20Wan%20Hong%20Kong"}, {"price": "價位未核實", "name": "B.O.T.H. by Texas burger", "desc": "荃灣廣場 · 漢堡。荃灣廣場漢堡店，Google 4.4 分但有近 680 則食評。", "rating": "Google 4.4 · 679 則", "url": "https://www.google.com/maps/search/?api=1&query=B.O.T.H.%20by%20Texas%20burger%20Tsuen%20Wan%20Plaza%20Hong%20Kong"}, {"price": "價位未核實", "name": "Thai Summer", "desc": "荃灣愉景新城 · 泰國菜。愉景新城泰國菜，Google 4.5 分、211 則食評。", "rating": "Google 4.5 · 211 則", "url": "https://www.google.com/maps/search/?api=1&query=Thai%20Summer%20Discovery%20Park%20398%20Castle%20Peak%20Road%20Tsuen%20Wan%20Hong%20Kong"}]}, {"section": "屯門區 Tuen Mun", "items": [{"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（屯門）", "desc": "屯門 Chelsea Heights · 川菜。屯門分店 Google 4.9 分、超過 1,400 則食評，週末可能要等超過一小時。", "rating": "Google 4.9 · 1,417 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Chelsea%20Heights%20Tuen%20Mun%20Hong%20Kong"}, {"price": "價位未核實", "name": "Habibs Middle-Eastern & Indian Food（屯門）", "desc": "屯門鄒道街 GoGo Mall · 中東／印度菜。屯門中東及印度菜，Google 4.5 分；食評量低於市區門檻，但係這區少數高分店之一。", "rating": "Google 4.5 · 173 則", "url": "https://www.google.com/maps/search/?api=1&query=Habibs%20Middle%20Eastern%20Indian%20Food%20Eldo%20Court%20Tuen%20Mun%20Hong%20Kong"}, {"price": "價位未核實", "name": "Machida Shoten 町田商店（V city）", "desc": "屯門 V city · 日本菜。屯門 V city 日本菜，Google 4.6 分、150 則食評，數量偏少，只作為這區高分表。", "rating": "Google 4.6 · 150 則", "url": "https://www.google.com/maps/search/?api=1&query=Machida%20Shoten%20V%20city%20Tuen%20Mun%20Hong%20Kong"}, {"price": "價位未核實", "name": "Yakiniku Guu 燒肉 Guu（屯門市廣場）", "desc": "屯門市廣場一期 · 日式燒肉。屯門市廣場的日式燒肉，Google 4.8 分、近 950 則食評，係屯門區評分同食評量都較高的店之一。", "rating": "Google 4.8 · 953 則", "url": "https://www.google.com/maps/search/?api=1&query=Yakiniku%20Guu%20Tuen%20Mun%20Town%20Plaza%20Phase%201%20Tuen%20Shing%20Street%20Hong%20Kong"}, {"price": "價位未核實", "name": "一鼎 台式火鍋（屯門）", "desc": "屯門屯合街雅都商場 · 台式火鍋。屯門台式火鍋，Google 4.6 分、353 則食評。", "rating": "Google 4.6 · 353 則", "url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E9%BC%8E%20%E5%8F%B0%E5%BC%8F%E7%81%AB%E9%8D%8B%20Trend%20Plaza%20North%20Wing%202%20Tuen%20Hop%20Street%20Tuen%20Mun%20Hong%20Kong"}]}, {"section": "元朗區 Yuen Long", "items": [{"price": "價位未核實", "name": "葡田 Putien（形點）", "desc": "元朗形點一期 · 福建菜。元朗形點的福建菜，Google 4.4 分但有超過 1,000 則食評，係這區少數又高分又多評的店。", "rating": "Google 4.4 · 1,051 則", "url": "https://www.google.com/maps/search/?api=1&query=Putien%20YOHO%20Mall%20I%209%20Long%20Yat%20Road%20Yuen%20Long%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "Pici (Yuen Long)", "desc": "元朗形點一期 · 意大利粉麵。元朗形點分店 Google 4.8 分、超過 1,000 則食評，評分同數量都高。", "rating": "Google 4.8 · 1,010 則", "url": "https://www.google.com/maps/search/?api=1&query=Pici%20YOHO%20MALL%20I%209%20Yuen%20Lung%20Street%20Yuen%20Long%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "添好運 Tim Ho Wan（形點）", "desc": "元朗形點一期 · 點心。形點分店 Google 4.8 分、超過 1,200 則食評，係元朗區點心裡評分同食評量都較高的一間。", "rating": "Google 4.8 · 1,270 則", "url": "https://www.google.com/maps/search/?api=1&query=Tim%20Ho%20Wan%20YOHO%20Mall%20I%209%20Long%20Yat%20Road%20Yuen%20Long%20Hong%20Kong"}, {"price": "價位未核實", "name": "Takano Ramen 高野拉麵（形點）", "desc": "元朗形點一期 · 日式拉麵。元朗形點拉麵，Google 4.7 分、614 則食評，評分同數量都穩。", "rating": "Google 4.7 · 614 則", "url": "https://www.google.com/maps/search/?api=1&query=Takano%20Ramen%20Shop%201026%20Level%201%20YOHO%20Mall%20I%209%20Long%20Yat%20Road%20Yuen%20Long%20Hong%20Kong"}, {"price": "價位未核實", "name": "QUE（形點）", "desc": "元朗形點一期 · 日式／西餐。元朗形點的日式餐，Google 4.6 分、321 則食評。", "rating": "Google 4.6 · 321 則", "url": "https://www.google.com/maps/search/?api=1&query=QUE%20Shop%201030a%20L1%20YOHO%20Mall%20I%209%20Long%20Yat%20Road%20Yuen%20Long%20Hong%20Kong"}]}, {"section": "北區 North", "items": [{"price": "價位未核實", "name": "Thai Boat 泰船", "desc": "上水新成路 · 泰國菜。上水泰國菜，Google 4.8 分、541 則食評，係北區目前最符合準則的店。", "rating": "Google 4.8 · 541 則", "url": "https://www.google.com/maps/search/?api=1&query=Thai%20Boat%20105%20San%20Shing%20Avenue%20Sheung%20Shui%20Hong%20Kong"}, {"price": "$100 以下（Google $ ；OpenRice $50 以下）", "name": "麻吉", "desc": "粉嶺花都廣場 · 雲南米線。粉嶺雲南米線店，Google 4.8 分、163 則食評；今次北區按放寬準則收錄，評分同數量都穩。", "rating": "Google 4.8 · 163 則", "url": "https://www.google.com/maps/search/?api=1&query=%E9%BA%BB%E5%90%89%20%E8%8A%B1%E9%83%BD%E5%BB%A3%E5%A0%B4%2088%20Pak%20Wo%20Road%20Fanling%20Hong%20Kong"}, {"price": "$100–200（同一品牌大埔店 Google $$ ）", "name": "Dough Bros. Pizza & Doughnuts（粉嶺）", "desc": "粉嶺聯和墟和滿街 · 意大利薄餅。聯和墟薄餅店，Google 4.9 分、45 則食評；食評量略低於放寬門檻的約 50 則，但評分係北區最高之一，因此一併列出。", "rating": "Google 4.9 · 45 則", "url": "https://www.google.com/maps/search/?api=1&query=Dough%20Bros%20Pizza%20Doughnuts%20G%2FF%20Regentville%208%20Wo%20Mun%20Street%20Fanling%20Hong%20Kong"}]}, {"section": "大埔區 Tai Po", "items": [{"price": "價位未核實", "name": "大滾友火鍋 Big Boils Club（大埔）", "desc": "大埔舊墟直街 · 火鍋。大埔火鍋，Google 4.8 分、259 則食評；這區高分多評的店目前核實到的不多。", "rating": "Google 4.8 · 259 則", "url": "https://www.google.com/maps/search/?api=1&query=Big%20Boils%20Club%20Mei%20Sun%20Building%20Kau%20Hui%20Chik%20Street%20Tai%20Po%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等；OpenRice 食評人均約 $150）", "name": "N&L Restaurant", "desc": "大埔墟仁興街 · 西餐。大埔墟西餐廳，Google 4.6 分、170 則食評；這區高分多評的店很少，呢間達到放寬後的門檻。", "rating": "Google 4.6 · 170 則", "url": "https://www.google.com/maps/search/?api=1&query=N%26L%20Restaurant%2029%20Yan%20Hing%20Street%20Tai%20Po%20Hong%20Kong"}, {"price": "$200–300（OpenRice $201–400）", "name": "Le Vow", "desc": "大埔滘白鷺湖 · 粵菜。大埔滘白鷺湖畔的粵菜，Google 4.4 分、273 則食評；大埔區嚴格門檻幾乎找不到店，因此按新界較薄區準則放寬收錄。", "rating": "Google 4.4 · 273 則", "url": "https://www.google.com/maps/search/?api=1&query=Le%20Vow%20Kerry%20Lake%20Egret%20Nature%20Park%202%20Hung%20Lam%20Drive%20Tai%20Po%20Kau%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "Dough Bros. Pizza & Doughnuts（大埔超級城）", "desc": "大埔超級城 C 區 · 意大利薄餅。大埔超級城薄餅店，Google 4.7 分、176 則食評；今次大埔區按放寬準則收錄。", "rating": "Google 4.7 · 176 則", "url": "https://www.google.com/maps/search/?api=1&query=Dough%20Bros%20Pizza%20Doughnuts%20Shop%20549-550%20Level%201%20Zone%20C%20Tai%20Po%20Mega%20Mall%20Hong%20Kong"}, {"price": "$300 以上（公開報導午市套餐約 $328 起）", "name": "芽生 Mebae Kappou", "desc": "太和翠怡花園 · 日本割烹／懷石。太和日本割烹，由出身米芝蓮二星廚房的廚師主理；Google 4.6 分、62 則食評，達到今次放寬後的門檻。呢間本身未列作米芝蓮星級。", "rating": "Google 4.6 · 62 則", "url": "https://www.google.com/maps/search/?api=1&query=%E8%8A%BD%E7%94%9F%20Mebae%2017A%20G%2FF%20Block%20C%20%E7%BF%A0%E6%80%A1%E8%8A%B1%E5%9C%92%203%20Chui%20Yi%20Street%20Tai%20Po%20Hong%20Kong"}]}, {"section": "沙田區 Sha Tin", "items": [{"price": "價位未核實", "name": "農耕記 Nongenji（沙田）", "desc": "沙田幸運中心 · 湖南菜。沙田幸運中心的湖南菜，Google 4.7 分、600 多則食評。", "rating": "Google 4.7 · 604 則", "url": "https://www.google.com/maps/search/?api=1&query=Nongenji%20Hunan%20Cuisine%20Lucky%20Plaza%20Sha%20Tin%20Hong%20Kong"}, {"price": "$100–200（Google $$ 中等）", "name": "十二味 Twelve Flavors（石門）", "desc": "石門京瑞廣場 · 川菜。石門分店 Google 4.8 分、436 則食評。", "rating": "Google 4.8 · 436 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Landmark%20North%20On%20Kwan%20Street%20Sha%20Tin%20Hong%20Kong"}, {"price": "$100 以下（同一品牌中環店 Google $ ）", "name": "添好運 Tim Ho Wan（沙田新城市）", "desc": "沙田新城市廣場一期 · 點心。沙田新城市分店 Google 4.6 分、846 則食評，比部分觀光式點心店評分更穩。", "rating": "Google 4.6 · 846 則", "url": "https://www.google.com/maps/search/?api=1&query=Tim%20Ho%20Wan%20New%20Town%20Plaza%20Phase%201%20Sha%20Tin%20Hong%20Kong"}, {"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（大圍）", "desc": "大圍村南道 · 川菜。大圍分店 Google 4.5 分、225 則食評，作為沙田區第二個川菜點。", "rating": "Google 4.5 · 225 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Tai%20Wai%20Village%20South%20Road%20Hong%20Kong"}, {"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "Pici (Sha Tin)", "desc": "沙田新城市廣場一期 · 意大利粉麵。沙田新城市分店 Google 4.7 分、超過 2,400 則食評，週末可能要等。", "rating": "Google 4.7 · 2,414 則", "url": "https://www.google.com/maps/search/?api=1&query=Pici%20Shop%20251%20New%20Town%20Plaza%20Phase%201%20Sha%20Tin%20Hong%20Kong"}, {"price": "$100–200（同一品牌青衣店 Google $$ ）", "name": "Paradise Dynasty 樂天皇朝（沙田新城市）", "desc": "沙田新城市廣場三期 · 上海菜。沙田新城市分店 Google 4.9 分、超過 1,100 則食評，小籠包人氣高。", "rating": "Google 4.9 · 1,101 則", "url": "https://www.google.com/maps/search/?api=1&query=Paradise%20Dynasty%20Shop%20A132%20New%20Town%20Plaza%20Phase%203%20Sha%20Tin%20Hong%20Kong"}, {"price": "價位未核實", "name": "Takano Ramen 高野拉麵（沙田新城市）", "desc": "沙田新城市廣場一期 · 日式拉麵。沙田新城市拉麵，Google 4.7 分、852 則食評。", "rating": "Google 4.7 · 852 則", "url": "https://www.google.com/maps/search/?api=1&query=Takano%20Ramen%20Shop%20167%20New%20Town%20Plaza%20Phase%201%20Sha%20Tin%20Hong%20Kong"}, {"price": "價位未核實", "name": "QUE（沙田新城市）", "desc": "沙田新城市廣場 · 日式／西餐。沙田新城市的日式餐，Google 4.6 分、826 則食評。", "rating": "Google 4.6 · 826 則", "url": "https://www.google.com/maps/search/?api=1&query=QUE%20Shop%20126%20New%20Town%20Plaza%20Sha%20Tin%20Centre%20Street%20Hong%20Kong"}]}, {"section": "西貢區 Sai Kung", "items": [{"price": "$100–200（同一品牌其他分店 Google $$ ）", "name": "十二味 Twelve Flavors（將軍澳）", "desc": "將軍澳都會 Park Central · 川菜。將軍澳都會分店 Google 4.7 分、近 940 則食評。", "rating": "Google 4.7 · 938 則", "url": "https://www.google.com/maps/search/?api=1&query=Twelve%20Flavors%20Park%20Central%20Tong%20Tak%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}, {"price": "價位未核實", "name": "Tulsi Indian Restaurant（將軍澳）", "desc": "將軍澳 Monterey Place · 印度菜。將軍澳印度菜，Google 4.9 分、564 則食評。", "rating": "Google 4.9 · 564 則", "url": "https://www.google.com/maps/search/?api=1&query=Tulsi%20Indian%20Restaurant%20Monterey%20Place%2023%20Tong%20Chun%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}, {"price": "價位未核實", "name": "Bistro La Baie", "desc": "將軍澳 Monterey Place · 法國菜。將軍澳法國小館，Google 4.7 分、333 則食評。", "rating": "Google 4.7 · 333 則", "url": "https://www.google.com/maps/search/?api=1&query=Bistro%20La%20Baie%20Monterey%20Place%2023%20Tong%20Chun%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}, {"price": "價位未核實", "name": "Ebeneezer's Restaurant & Bar（將軍澳）", "desc": "將軍澳海翩滙 Papillons Square · 印度／中東菜、kebab。將軍澳分店 Google 4.9 分、超過 1,000 則食評，同紅磡、東涌店一樣係哈拉印度／中東菜。", "rating": "Google 4.9 · 1,041 則", "url": "https://www.google.com/maps/search/?api=1&query=Ebeneezer%27s%20Restaurant%20Bar%20Shop%2021%20Papillons%20Square%2021%20Tong%20Chun%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}, {"price": "$200–300（OpenRice $201–400）", "name": "CouCou Hotpot（將軍澳 Monterey Place）", "desc": "將軍澳 Monterey Place · 火鍋。將軍澳火鍋，Google 4.9 分、超過 1,200 則食評，評分同數量都很高。", "rating": "Google 4.9 · 1,234 則", "url": "https://www.google.com/maps/search/?api=1&query=CouCou%20Hotpot%20Shop%20G17%20Monterey%20Place%2023%20Tong%20Chun%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}, {"price": "$300 以上（OpenRice $401–800）", "name": "The Hunter", "desc": "將軍澳藍塘傲 · 地中海菜／海鮮。將軍澳海旁地中海菜及海鮮扒房，Google 4.6 分、590 則食評。", "rating": "Google 4.6 · 590 則", "url": "https://www.google.com/maps/search/?api=1&query=The%20Hunter%20Shop%2011%20G%2FF%20Alto%20Residences%2029%20Tong%20Yin%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}, {"price": "價位未核實", "name": "一鼎 台式火鍋（將軍澳）", "desc": "將軍澳都會 Park Central · 台式火鍋。將軍澳都會的台式火鍋，Google 4.7 分、371 則食評。", "rating": "Google 4.7 · 371 則", "url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%80%E9%BC%8E%20%E5%8F%B0%E5%BC%8F%E7%81%AB%E9%8D%8B%20Shop%20130-132%201%2FF%20Park%20Central%209%20Tong%20Tak%20Street%20Tseung%20Kwan%20O%20Hong%20Kong"}]}, {"section": "離島區 Islands", "items": [{"price": "價位未核實", "name": "Cheung Chau Pizza 長洲薄餅", "desc": "長洲新興街 · 意大利薄餅。長洲薄餅店，Google 4.9 分、629 則食評，係離島區評分最高的店之一。", "rating": "Google 4.9 · 629 則", "url": "https://www.google.com/maps/search/?api=1&query=Cheung%20Chau%20Pizza%2066%20San%20Hing%20Street%20Cheung%20Chau%20Hong%20Kong"}, {"price": "價位未核實", "name": "Maison Du Mezze", "desc": "東涌 Sheraton Hotel · 地中海／黎巴嫩菜。東涌喜來登酒店的地中海菜，Google 4.8 分、638 則食評。星期一、二休息。", "rating": "Google 4.8 · 638 則", "url": "https://www.google.com/maps/search/?api=1&query=Maison%20Du%20Mezze%20Sheraton%20Hong%20Kong%20Tung%20Chung%20Hotel%209%20Yi%20Tung%20Road"}, {"price": "價位未核實", "name": "Ebeneezer's（東涌）", "desc": "東涌 Sheraton Hotel · 印度／中東菜、kebab。東涌分店 Google 4.6 分、830 則食評，同紅磡店一樣係哈拉印度／中東菜。", "rating": "Google 4.6 · 830 則", "url": "https://www.google.com/maps/search/?api=1&query=Ebeneezer%27s%20Restaurant%20Bar%20Sheraton%20Hotel%209%20Yi%20Tung%20Road%20Tung%20Chung%20Hong%20Kong"}, {"price": "價位未核實", "name": "Fu Kee Sea Food Restaurant 富記", "desc": "南丫島 · 海鮮。南丫島海鮮，Google 4.4 分、262 則食評；同類景區海鮮店很多係 4 分以下，呢間穩陣一些。", "rating": "Google 4.4 · 262 則", "url": "https://www.google.com/maps/search/?api=1&query=Fu%20Kee%20Sea%20Food%20Restaurant%209-10%20First%20Street%20Lamma%20Island%20Hong%20Kong"}, {"price": "價位未核實", "name": "Baan Rao Thai Restaurant", "desc": "梅窩渡輪碼頭路 · 泰國菜。梅窩泰國菜，Google 4.8 分、429 則食評，係離島區裡評分同食評量都較高的店之一。", "rating": "Google 4.8 · 429 則", "url": "https://www.google.com/maps/search/?api=1&query=Baan%20Rao%20Thai%20Restaurant%2011%20Mui%20Wo%20Ferry%20Pier%20Road%20Lantau%20Hong%20Kong"}]}];
+    const EMBEDDED_RESTAURANTS = [];
+    RAW_SECTIONS.forEach(sec => {
+      (sec.items || []).forEach(it => {
+        const obj = {
+          district: sec.section,
+          name: it.name,
+          cuisine: classifyCuisine(it),
+          priceTier: classifyPriceTier(it.price),
+          priceDetail: it.price || "價位未核實",
+          rating: it.rating || "",
+          reviews: parseReviewsNum(it.rating),
+          michelin: /米芝蓮|必比登/.test(it.rating || "") ? "Yes" : "",
+          desc: it.desc || "",
+          url: it.url || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(it.name + " Hong Kong")),
+          isCustom: false
+        };
+        obj.station = inferStation(obj);
+        EMBEDDED_RESTAURANTS.push(obj);
+      });
+    });
+
+    let restaurants = [];
+    let selectedLine = "ALL";
+    let selectedStation = "ALL";
+    let quickChips = { wingOn: false, michelin: false, highRated: false, islandCore: false };
+    let currentRandomPool = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function setSyncStatus(mode, text) {
+      const pill = document.getElementById("liveSyncStatusPill");
+      const statusEl = document.getElementById("csvSyncStatus");
+      pill.className = "sync-pill " + mode;
+      pill.textContent = text;
+      if (statusEl) statusEl.textContent = text;
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') { cell += '"'; i++; }
+          else if (c === '"') { inQuotes = false; }
+          else { cell += c; }
+        } else {
+          if (c === '"') { inQuotes = true; }
+          else if (c === ',') { row.push(cell); cell = ""; }
+          else if (c === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+          else if (c === '\n' || c === '\r') { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else { cell += c; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    async function syncFromGoogleSheet(manual = false) {
+      const url = (localStorage.getItem(CSV_URL_KEY) || DEFAULT_CSV_URL || "").trim();
+      if (!url) return;
+      setSyncStatus("syncing", "⏳ 同步 Google Sheet 中…");
+      try {
+        const inputEl = document.getElementById("csvUrlInput");
+        const activeUrl = (inputEl && inputEl.value.trim()) ? inputEl.value.trim() : url;
+        localStorage.setItem(CSV_URL_KEY, activeUrl);
+        let csvText = "";
+        try {
+          const res = await fetch(activeUrl, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          csvText = await res.text();
+        } catch (directErr) {
+          // Fallback proxy for local file:// origin or strict CORS redirect
+          const bustUrl = activeUrl + (activeUrl.includes("?") ? "&" : "?") + "_t=" + Date.now();
+          const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(bustUrl);
+          const pRes = await fetch(proxyUrl, { cache: "no-store" });
+          if (!pRes.ok) throw directErr;
+          csvText = await pRes.text();
+        }
+        const matrix = parseCSV(csvText.replace(/^﻿/, ""));
+        if (matrix.length < 2) throw new Error("CSV 無資料列");
+        const headers = matrix[0].map(h => h.trim());
+        const idx = name => headers.indexOf(name);
+        const parsed = [];
+        for (let r = 1; r < matrix.length; r++) {
+          const cols = matrix[r];
+          if (!cols || cols.length < 2) continue;
+          const name = (cols[idx("name")] || "").trim();
+          if (!name) continue;
+          const obj = {
+            station: idx("station") >= 0 ? (cols[idx("station")] || "").trim() : "",
+            district: idx("district") >= 0 ? (cols[idx("district")] || "").trim() : "",
+            name,
+            cuisine: idx("cuisine") >= 0 ? (cols[idx("cuisine")] || "").trim() : "",
+            priceTier: idx("priceTier") >= 0 ? (cols[idx("priceTier")] || "").trim() : "",
+            priceDetail: idx("priceDetail") >= 0 ? (cols[idx("priceDetail")] || "").trim() : "價位未核實",
+            rating: idx("rating") >= 0 ? (cols[idx("rating")] || "").trim() : "",
+            reviews: idx("reviews") >= 0 ? parseInt((cols[idx("reviews")] || "0").replace(/,/g, ""), 10) || 0 : 0,
+            michelin: idx("michelin") >= 0 ? (cols[idx("michelin")] || "").trim() : "",
+            desc: idx("desc") >= 0 ? (cols[idx("desc")] || "").trim() : "",
+            url: idx("url") >= 0 ? (cols[idx("url")] || "").trim() : "",
+            isCustom: false
+          };
+          if (!obj.cuisine) obj.cuisine = classifyCuisine(obj);
+          if (!obj.priceTier) obj.priceTier = classifyPriceTier(obj.priceDetail);
+          if (!obj.reviews) obj.reviews = parseReviewsNum(obj.rating);
+          if (!obj.url) obj.url = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(obj.name + " Hong Kong");
+          obj.station = inferStation(obj);
+          parsed.push(obj);
+        }
+        if (parsed.length > 0) {
+          const customItems = restaurants.filter(x => x.isCustom);
+          restaurants = [...parsed, ...customItems];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
+          populateDropdowns();
+          renderNav();
+          applyFilters();
+          const nowStr = new Date().toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit" });
+          setSyncStatus("live", `🟢 Google Sheet 實時同步 (${restaurants.length} 間 · ${nowStr})`);
+          if (manual) showToast(`已從 Google Sheet 同步 ${parsed.length} 間餐廳`);
+        }
+      } catch (err) {
+        console.warn("Google Sheet sync fallback:", err);
+        setSyncStatus("fallback", `🟡 離線／快取模式 (${restaurants.length} 間)`);
+        if (manual) showToast("同步失敗（請確認網路或發佈至網路 CSV 連結）");
+      }
+    }
+
+    function initData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) {
+            restaurants = arr.map(it => ({ ...it, station: inferStation(it) }));
+            setSyncStatus("fallback", `🟡 本機快取 (${restaurants.length} 間)`);
+            return;
+          }
+        } catch (e) {}
+      }
+      restaurants = JSON.parse(JSON.stringify(EMBEDDED_RESTAURANTS));
+      setSyncStatus("fallback", `🟡 內置完整資料庫 (${restaurants.length} 間)`);
+    }
+
+    function populateDropdowns() {
+      const stSel = document.getElementById("stationSelect");
+      const fStSel = document.getElementById("fStation");
+      const prevSt = stSel.value;
+      stSel.innerHTML = '<option value="ALL">全部車站（全港覆蓋）</option>';
+      fStSel.innerHTML = '';
+
+      MTR_LINES.filter(l => l.id !== "ALL").forEach(line => {
+        const grp = document.createElement("optgroup");
+        grp.label = line.name;
+        const lineStations = STATIONS_META.filter(s => s.line === line.id);
+        lineStations.forEach(s => {
+          const cnt = restaurants.filter(r => r.station === s.name).length;
+          const opt = document.createElement("option");
+          opt.value = s.name;
+          opt.textContent = `${s.name} (${cnt})`;
+          grp.appendChild(opt);
+
+          const fOpt = document.createElement("option");
+          fOpt.value = s.name;
+          fOpt.textContent = `${line.name} · ${s.name}`;
+          fStSel.appendChild(fOpt);
+        });
+        stSel.appendChild(grp);
+      });
+      if ([...stSel.options].some(o => o.value === prevSt)) stSel.value = prevSt;
+
+      const cSel = document.getElementById("cuisineSelect");
+      const prevC = cSel.value;
+      const cuisines = [...new Set(restaurants.map(r => r.cuisine).filter(Boolean))].sort();
+      cSel.innerHTML = '<option value="ALL">全部菜式</option>';
+      cuisines.forEach(c => {
+        const cnt = restaurants.filter(r => r.cuisine === c).length;
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = `${c} (${cnt})`;
+        cSel.appendChild(opt);
+      });
+      if ([...cSel.options].some(o => o.value === prevC)) cSel.value = prevC;
+    }
+
+    function renderNav() {
+      const lineBox = document.getElementById("linePills");
+      lineBox.innerHTML = MTR_LINES.map(l => {
+        const active = selectedLine === l.id ? "active" : "";
+        return `<button class="line-pill ${active}" onclick="selectLine('${l.id}')">
+          <span class="line-dot" style="background:${l.color}"></span>${l.name}
+        </button>`;
+      }).join("");
+
+      const stBox = document.getElementById("stationPills");
+      const visibleStations = selectedLine === "ALL"
+        ? STATIONS_META
+        : STATIONS_META.filter(s => s.line === selectedLine);
+
+      stBox.innerHTML = visibleStations.map(s => {
+        const cnt = restaurants.filter(r => r.station === s.name).length;
+        if (cnt === 0 && selectedLine === "ALL") return "";
+        const active = selectedStation === s.name ? "active" : "";
+        return `<button class="station-pill ${active}" onclick="selectStation('${s.name.replace(/'/g, "\\'")}')">
+          ${s.short}<span class="cnt">(${cnt})</span>
+        </button>`;
+      }).join("");
+    }
+
+    function selectLine(lineId) {
+      selectedLine = lineId;
+      if (lineId !== "ALL" && selectedStation !== "ALL") {
+        const meta = STATIONS_META.find(s => s.name === selectedStation);
+        if (meta && meta.line !== lineId) {
+          selectedStation = "ALL";
+          document.getElementById("stationSelect").value = "ALL";
+        }
+      }
+      renderNav();
+      applyFilters();
+    }
+
+    function selectStation(stName) {
+      selectedStation = (selectedStation === stName) ? "ALL" : stName;
+      document.getElementById("stationSelect").value = selectedStation;
+      renderNav();
+      applyFilters();
+    }
+
+    function onStationSelectChange() {
+      selectedStation = document.getElementById("stationSelect").value;
+      if (selectedStation !== "ALL") {
+        const meta = STATIONS_META.find(s => s.name === selectedStation);
+        if (meta) selectedLine = meta.line;
+      }
+      renderNav();
+      applyFilters();
+    }
+
+    function toggleQuickChip(key) {
+      quickChips[key] = !quickChips[key];
+      document.getElementById("chip" + key.charAt(0).toUpperCase() + key.slice(1)).classList.toggle("active", quickChips[key]);
+      applyFilters();
+    }
+
+    function resetFilters() {
+      selectedLine = "ALL";
+      selectedStation = "ALL";
+      quickChips = { wingOn: false, michelin: false, highRated: false, islandCore: false };
+      document.getElementById("stationSelect").value = "ALL";
+      document.getElementById("cuisineSelect").value = "ALL";
+      document.getElementById("priceSelect").value = "ALL";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".toggle-chip").forEach(el => el.classList.remove("active"));
+      renderNav();
+      applyFilters();
+    }
+
+    function getFilteredList() {
+      const cuisine = document.getElementById("cuisineSelect").value;
+      const price = document.getElementById("priceSelect").value;
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sortBy = document.getElementById("sortSelect").value;
+
+      let list = restaurants.filter(r => {
+        const stMeta = STATIONS_META.find(s => s.name === r.station);
+        if (selectedLine !== "ALL" && (!stMeta || stMeta.line !== selectedLine)) return false;
+        if (selectedStation !== "ALL" && r.station !== selectedStation) return false;
+        if (cuisine !== "ALL" && r.cuisine !== cuisine) return false;
+        if (price !== "ALL" && r.priceTier !== price) return false;
+        if (quickChips.wingOn && !["上環站 Sheung Wan", "中環／香港站 Central", "金鐘站 Admiralty"].includes(r.station)) return false;
+        if (quickChips.islandCore && !["金鐘站 Admiralty", "灣仔站 Wan Chai", "銅鑼灣站 Causeway Bay", "天后站 Tin Hau"].includes(r.station)) return false;
+        if (quickChips.michelin && r.michelin !== "Yes") return false;
+        if (quickChips.highRated && parseRatingNum(r.rating) < 4.6) return false;
+        if (kw) {
+          const hay = `${r.name} ${r.station} ${r.cuisine} ${r.desc} ${r.priceDetail}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === "rating") {
+        list.sort((a, b) => parseRatingNum(b.rating) - parseRatingNum(a.rating) || (b.reviews || 0) - (a.reviews || 0));
+      } else if (sortBy === "reviews") {
+        list.sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
+      }
+      return list;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function applyFilters() {
+      const list = getFilteredList();
+      currentRandomPool = list;
+      document.getElementById("totalCountBadge").textContent = `${restaurants.length} 間`;
+      document.getElementById("quickExportCsvBtn").textContent = `📊 一鍵匯出 ${restaurants.length} 間 CSV`;
+      document.getElementById("resultsSummary").textContent = `顯示 ${list.length} / ${restaurants.length} 間餐廳`;
+
+      const container = document.getElementById("restaurantContainer");
+      if (list.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:48px 16px; color:var(--text-secondary); background:var(--surface); border-radius:14px; border:1px solid var(--border);">
+          <p style="font-size:1.05rem; font-weight:600; margin-bottom:8px;">搵唔到符合條件嘅餐廳</p>
+          <button onclick="resetFilters()">↺ 重設全部篩選</button>
+        </div>`;
+        return;
+      }
+
+      const sortBy = document.getElementById("sortSelect").value;
+      if (sortBy !== "station") {
+        container.innerHTML = `<div class="cards-grid">${list.map(r => renderCard(r)).join("")}</div>`;
+        return;
+      }
+
+      // Group by STATIONS_META order
+      let htmlOut = "";
+      STATIONS_META.forEach(st => {
+        const items = list.filter(r => r.station === st.name);
+        if (items.length === 0) return;
+        const lineObj = MTR_LINES.find(l => l.id === st.line) || { name: "", color: "#536471" };
+        htmlOut += `<section class="station-group">
+          <div class="station-header">
+            <span class="station-tag" style="background:${lineObj.color}">${lineObj.name}</span>
+            <h2>🚇 ${escapeHtml(st.name)}</h2>
+            <span class="pill">${items.length} 間</span>
+          </div>
+          <div class="cards-grid">${items.map(r => renderCard(r)).join("")}</div>
+        </section>`;
+      });
+      container.innerHTML = htmlOut;
+    }
+
+    function renderCard(r) {
+      const globalIdx = restaurants.indexOf(r);
+      const priceLabel = r.priceDetail ? r.priceDetail.split("（")[0] : "價位未核實";
+      const michelinBadge = r.michelin === "Yes" ? `<span class="pill pill-michelin">⭐ 米芝蓮／必比登</span>` : "";
+      return `<article class="card">
+        <div>
+          <div class="card-top">
+            <div class="card-title">${escapeHtml(r.name)}</div>
+          </div>
+          <div class="card-meta">
+            <span class="pill">🚇 ${escapeHtml(r.station.split(" ")[0])}</span>
+            <span class="pill">${escapeHtml(r.cuisine)}</span>
+            <span class="pill pill-price">${escapeHtml(priceLabel)}</span>
+            ${r.rating ? `<span class="pill pill-rating">${escapeHtml(r.rating)}</span>` : ""}
+            ${michelinBadge}
+          </div>
+          <p class="card-desc" style="margin-top:9px;" onclick="this.classList.toggle('expanded')" title="點擊展開完整簡介">${escapeHtml(r.desc)}</p>
+        </div>
+        <div class="card-footer">
+          <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="btn icon-btn btn-primary">📍 地圖</a>
+          <div class="card-actions">
+            <button class="icon-btn" onclick="openFormModal(${globalIdx})" title="編輯">✏️</button>
+            <button class="icon-btn" onclick="deleteRestaurant(${globalIdx})" title="刪除">🗑️</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function openRandomModal() {
+      if (currentRandomPool.length === 0) {
+        showToast("目前篩選條件無餐廳可抽，請先放寬條件");
+        return;
+      }
+      document.getElementById("randomModal").classList.add("open");
+      spinRandom();
+    }
+
+    function spinRandom() {
+      const pool = currentRandomPool;
+      document.getElementById("randomPoolInfo").textContent = `目前篩選抽籤池共有 ${pool.length} 間餐廳`;
+      let steps = 0;
+      const maxSteps = Math.min(10, Math.max(4, pool.length));
+      const timer = setInterval(() => {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById("randomStationBadge").textContent = "🚇 " + pick.station;
+        document.getElementById("randomName").textContent = pick.name;
+        document.getElementById("randomMeta").textContent = `${pick.cuisine} · ${pick.priceDetail.split("（")[0]} · ${pick.rating}`;
+        document.getElementById("randomDesc").textContent = pick.desc;
+        document.getElementById("randomMapBtn").href = pick.url;
+        steps++;
+        if (steps >= maxSteps) clearInterval(timer);
+      }, 55);
+    }
+
+    function openFormModal(idx = -1) {
+      document.getElementById("editIndex").value = idx;
+      if (idx >= 0 && restaurants[idx]) {
+        const r = restaurants[idx];
+        document.getElementById("formModalTitle").textContent = "✏️ 編輯餐廳";
+        document.getElementById("fStation").value = r.station;
+        document.getElementById("fName").value = r.name;
+        document.getElementById("fCuisine").value = r.cuisine;
+        document.getElementById("fPriceTier").value = r.priceTier;
+        document.getElementById("fPriceDetail").value = r.priceDetail;
+        document.getElementById("fRating").value = r.rating;
+        document.getElementById("fMichelin").value = r.michelin;
+        document.getElementById("fDesc").value = r.desc;
+        document.getElementById("fUrl").value = r.url;
+      } else {
+        document.getElementById("formModalTitle").textContent = "＋ 新增餐廳";
+        document.getElementById("fName").value = "";
+        document.getElementById("fPriceDetail").value = "";
+        document.getElementById("fRating").value = "";
+        document.getElementById("fMichelin").value = "";
+        document.getElementById("fDesc").value = "";
+        document.getElementById("fUrl").value = "";
+        if (selectedStation !== "ALL") document.getElementById("fStation").value = selectedStation;
+      }
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function saveRestaurant(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      const name = document.getElementById("fName").value.trim();
+      const station = document.getElementById("fStation").value;
+      const obj = {
+        station,
+        district: station,
+        name,
+        cuisine: document.getElementById("fCuisine").value,
+        priceTier: document.getElementById("fPriceTier").value,
+        priceDetail: document.getElementById("fPriceDetail").value.trim() || "價位未核實",
+        rating: document.getElementById("fRating").value.trim(),
+        reviews: parseReviewsNum(document.getElementById("fRating").value),
+        michelin: document.getElementById("fMichelin").value,
+        desc: document.getElementById("fDesc").value.trim(),
+        url: document.getElementById("fUrl").value.trim() || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + " Hong Kong")),
+        isCustom: true
+      };
+      if (idx >= 0) restaurants[idx] = obj;
+      else restaurants.unshift(obj);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
+      closeModal("formModal");
+      populateDropdowns();
+      renderNav();
+      applyFilters();
+      showToast(idx >= 0 ? "已更新餐廳資料" : "已新增餐廳");
+    }
+
+    function deleteRestaurant(idx) {
+      if (!confirm(`確定刪除「${restaurants[idx].name}」？`)) return;
+      restaurants.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(restaurants));
+      populateDropdowns();
+      renderNav();
+      applyFilters();
+      showToast("已刪除餐廳");
+    }
+
+    function openDataModal() {
+      document.getElementById("csvUrlInput").value = localStorage.getItem(CSV_URL_KEY) || DEFAULT_CSV_URL;
+      document.getElementById("dataModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function exportCSV() {
+      const headers = ["station", "district", "name", "cuisine", "priceTier", "priceDetail", "rating", "reviews", "michelin", "desc", "url"];
+      const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      const lines = [headers.join(",")];
+      restaurants.forEach(r => {
+        lines.push(headers.map(h => esc(r[h])).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ginger_mtr_restaurants_${restaurants.length}.csv`;
+      a.click();
+      showToast(`已匯出 ${restaurants.length} 間餐廳 CSV`);
+    }
+
+    function exportStandaloneHTML() {
+      const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([docHtml], { type: "text/html;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+      showToast("已下載獨立 HTML 檔案（index.html）");
+    }
+
+    function copyAiPrompt() {
+      const box = document.getElementById("aiPromptBox");
+      box.select();
+      navigator.clipboard?.writeText(box.value);
+      showToast("已複製給 AI 嘅標準 CSV 指令");
+    }
+
+    function resetToEmbedded() {
+      if (!confirm("確定清除本機修改並重設為內置資料？")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      restaurants = JSON.parse(JSON.stringify(EMBEDDED_RESTAURANTS));
+      populateDropdowns();
+      renderNav();
+      applyFilters();
+      syncFromGoogleSheet(false);
+      showToast("已重設並重新同步");
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("ginger_food_theme", next);
+    }
+
+    (function boot() {
+      const savedTheme = localStorage.getItem("ginger_food_theme");
+      if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+      initData();
+      populateDropdowns();
+      renderNav();
+      applyFilters();
+      syncFromGoogleSheet(false);
+    })();
+  </script>
+</body>
+</html>
