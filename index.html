@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="18區餐廳指南">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>香港港鐵站餐廳指南 · Ginger Food Hub</title>
   <style>
     :root {
@@ -179,6 +183,10 @@
       background: var(--text);
       color: var(--surface);
       border-color: var(--text);
+    }
+    #chosen:not(:empty) {
+      display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+      margin-top:12px; font-size:.85rem;
     }
     .station-pills {
       display: flex;
@@ -434,11 +442,12 @@
     <!-- MTR Line & Station Navigator -->
     <section class="mtr-nav" aria-label="港鐵路線與車站導航">
       <div class="nav-label">
-        <span>1️⃣ 揀港鐵路線（或直接撳下面車站膠囊）</span>
+        <span>1️⃣ 揀港鐵路線（車站可跨線多選，再撳取消）</span>
         <button class="icon-btn" onclick="resetFilters()" style="font-size:0.76rem;">↺ 重設全部篩選</button>
       </div>
       <div class="line-pills" id="linePills"></div>
       <div class="station-pills" id="stationPills"></div>
+      <div id="chosen" aria-live="polite"></div>
     </section>
 
     <!-- Multi-dimensional Filters -->
@@ -471,10 +480,8 @@
         <input type="text" id="searchInput" placeholder="例如：希慎、拉麵、酸菜魚、星街…" oninput="applyFilters()" />
       </div>
       <div class="quick-toggles">
-        <button class="toggle-chip" id="chipWingOn" onclick="toggleQuickChip('wingOn')">🏢 永安中心快午餐圈（上環／中環／金鐘）</button>
         <button class="toggle-chip" id="chipMichelin" onclick="toggleQuickChip('michelin')">⭐ 米芝蓮／必比登推介</button>
         <button class="toggle-chip" id="chipHighRated" onclick="toggleQuickChip('highRated')">🔥 Google 4.6 分或以上</button>
-        <button class="toggle-chip" id="chipIslandCore" onclick="toggleQuickChip('islandCore')">🚇 港島核心四站（金鐘／灣仔／銅鑼灣／天后）</button>
       </div>
     </section>
 
@@ -831,8 +838,8 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
 
     let restaurants = [];
     let selectedLine = "ALL";
-    let selectedStation = "ALL";
-    let quickChips = { wingOn: false, michelin: false, highRated: false, islandCore: false };
+    const selectedStations = new Set();
+    let quickChips = { michelin: false, highRated: false };
     let currentRandomPool = [];
 
     function showToast(msg) {
@@ -961,7 +968,6 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
     function populateDropdowns() {
       const stSel = document.getElementById("stationSelect");
       const fStSel = document.getElementById("fStation");
-      const prevSt = stSel.value;
       stSel.innerHTML = '<option value="ALL">全部車站（全港覆蓋）</option>';
       fStSel.innerHTML = '';
 
@@ -983,7 +989,6 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
         });
         stSel.appendChild(grp);
       });
-      if ([...stSel.options].some(o => o.value === prevSt)) stSel.value = prevSt;
 
       const cSel = document.getElementById("cuisineSelect");
       const prevC = cSel.value;
@@ -1000,6 +1005,28 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
     }
 
     function renderNav() {
+      const select = document.getElementById("stationSelect");
+      select.querySelector('[value="MULTI"]')?.remove();
+      const names = [...selectedStations];
+      if (names.length > 1) {
+        const summary = new Option(`已選 ${names.length} 個車站`, "MULTI");
+        summary.disabled = true;
+        select.prepend(summary);
+      }
+      select.value = names.length > 1 ? "MULTI" : names[0] || "ALL";
+      const chosen = document.getElementById("chosen");
+      chosen.replaceChildren();
+      if (names.length) chosen.append("已選車站");
+      for (const name of names) {
+        const label = STATIONS_META.find(s => s.name === name).short;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "station-pill active";
+        button.textContent = label + " ×";
+        button.setAttribute("aria-label", "取消選取" + label);
+        button.onclick = () => selectStation(name);
+        chosen.append(button);
+      }
       const lineBox = document.getElementById("linePills");
       lineBox.innerHTML = MTR_LINES.map(l => {
         const active = selectedLine === l.id ? "active" : "";
@@ -1016,8 +1043,8 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
       stBox.innerHTML = visibleStations.map(s => {
         const cnt = restaurants.filter(r => r.station === s.name).length;
         if (cnt === 0 && selectedLine === "ALL") return "";
-        const active = selectedStation === s.name ? "active" : "";
-        return `<button class="station-pill ${active}" onclick="selectStation('${s.name.replace(/'/g, "\\'")}')">
+        const active = selectedStations.has(s.name) ? "active" : "";
+        return `<button class="station-pill ${active}" aria-pressed="${!!active}" onclick="selectStation('${s.name.replace(/'/g, "\\'")}')">
           ${s.short}<span class="cnt">(${cnt})</span>
         </button>`;
       }).join("");
@@ -1025,30 +1052,22 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
 
     function selectLine(lineId) {
       selectedLine = lineId;
-      if (lineId !== "ALL" && selectedStation !== "ALL") {
-        const meta = STATIONS_META.find(s => s.name === selectedStation);
-        if (meta && meta.line !== lineId) {
-          selectedStation = "ALL";
-          document.getElementById("stationSelect").value = "ALL";
-        }
-      }
       renderNav();
       applyFilters();
     }
 
     function selectStation(stName) {
-      selectedStation = (selectedStation === stName) ? "ALL" : stName;
-      document.getElementById("stationSelect").value = selectedStation;
+      if (!selectedStations.delete(stName)) selectedStations.add(stName);
       renderNav();
       applyFilters();
     }
 
     function onStationSelectChange() {
-      selectedStation = document.getElementById("stationSelect").value;
-      if (selectedStation !== "ALL") {
-        const meta = STATIONS_META.find(s => s.name === selectedStation);
-        if (meta) selectedLine = meta.line;
-      }
+      const value = document.getElementById("stationSelect").value;
+      if (value === "MULTI") return;
+      selectedStations.clear();
+      if (value !== "ALL") selectedStations.add(value);
+      selectedLine = STATIONS_META.find(s => s.name === value)?.line || "ALL";
       renderNav();
       applyFilters();
     }
@@ -1061,8 +1080,8 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
 
     function resetFilters() {
       selectedLine = "ALL";
-      selectedStation = "ALL";
-      quickChips = { wingOn: false, michelin: false, highRated: false, islandCore: false };
+      selectedStations.clear();
+      quickChips = { michelin: false, highRated: false };
       document.getElementById("stationSelect").value = "ALL";
       document.getElementById("cuisineSelect").value = "ALL";
       document.getElementById("priceSelect").value = "ALL";
@@ -1079,13 +1098,12 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
       const sortBy = document.getElementById("sortSelect").value;
 
       let list = restaurants.filter(r => {
-        const stMeta = STATIONS_META.find(s => s.name === r.station);
-        if (selectedLine !== "ALL" && (!stMeta || stMeta.line !== selectedLine)) return false;
-        if (selectedStation !== "ALL" && r.station !== selectedStation) return false;
+        if (selectedStations.size) {
+          if (!selectedStations.has(r.station)) return false;
+        } else if (selectedLine !== "ALL" &&
+                   !STATIONS_META.some(s => s.name === r.station && s.line === selectedLine)) return false;
         if (cuisine !== "ALL" && r.cuisine !== cuisine) return false;
         if (price !== "ALL" && r.priceTier !== price) return false;
-        if (quickChips.wingOn && !["上環站 Sheung Wan", "中環／香港站 Central", "金鐘站 Admiralty"].includes(r.station)) return false;
-        if (quickChips.islandCore && !["金鐘站 Admiralty", "灣仔站 Wan Chai", "銅鑼灣站 Causeway Bay", "天后站 Tin Hau"].includes(r.station)) return false;
         if (quickChips.michelin && r.michelin !== "Yes") return false;
         if (quickChips.highRated && parseRatingNum(r.rating) < 4.6) return false;
         if (kw) {
@@ -1222,7 +1240,7 @@ station,district,name,cuisine,priceTier,priceDetail,rating,reviews,michelin,desc
         document.getElementById("fMichelin").value = "";
         document.getElementById("fDesc").value = "";
         document.getElementById("fUrl").value = "";
-        if (selectedStation !== "ALL") document.getElementById("fStation").value = selectedStation;
+        if (selectedStations.size === 1) document.getElementById("fStation").value = [...selectedStations][0];
       }
       document.getElementById("formModal").classList.add("open");
     }
